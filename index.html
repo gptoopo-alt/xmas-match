@@ -89,7 +89,7 @@ body{background:#0b2a1f}
       <label><input type="radio" name="att" value="参加">参加</label>
       <label><input type="radio" name="att" value="欠席">欠席</label>
     </div>
-    <div class="skip" id="skip">欠席の場合、③〜⑤の回答は不要です。このまま送信してください。</div>
+    <div class="skip" id="skip">欠席の場合、③・④の回答は不要です。このまま送信してください。</div>
 
     <div class="ifgo hide" id="go">
       <h2>③ 参加人数</h2>
@@ -98,9 +98,6 @@ body{background:#0b2a1f}
       <hr>
       <h2>④ お弁当注文</h2>
       <div id="bento"></div>
-      <hr>
-      <h2>⑤ お支払い金額（自動計算）</h2>
-      <div class="pay" id="pay"></div>
     </div>
 
     <button class="send" id="send" type="submit">送信する</button>
@@ -119,7 +116,6 @@ body{background:#0b2a1f}
    ================================================================ */
 const CONFIG = {
   title: "🎄 クリスマスマッチ",
-  memberFee: 1100,          // 部員参加費（1人あたり・円）。不要なら 0
   max: 5,                   // プルダウンの最大人数・個数（Googleフォームのグリッドの列と合わせる）
   formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSent2gC_Ro98bY6-lqQc0DuLtWczuIZ-4Vj5_F32whwif5TMA/formResponse",
   entry: {
@@ -136,15 +132,14 @@ const CONFIG = {
     bento_B: "entry.171932652",      //          B
     bento_C: "entry.1519168072",      //          C
     bento_D: "entry.1247357735",      //          D
-    total:   "entry.1076343224"       // ⑤ お支払い合計（記述式）。不要なら "" に
+    total:   ""                       // 金額の集計はしないため送信しない
   }
 };
 /* ================================================================ */
 {
-const PEOPLE=[{k:"member",l:"部員",play:true},{k:"parent",l:"保護者",play:true},{k:"sibling",l:"兄弟姉妹",play:true},{k:"obog",l:"OBOG",note:"試合に参加する方のみ",play:false}];
-const BENTO=[{k:"A",l:"A：ロコモコ弁当",s:"ロコモコ弁当",p:620},{k:"B",l:"B：和風弁当",s:"和風弁当",p:620},{k:"C",l:"C：ロコモコ弁当＋お菓子・ジュース",s:"ロコモコ＋お菓子・ジュース",p:1100},{k:"D",l:"D：和風弁当＋お菓子・ジュース",s:"和風＋お菓子・ジュース",p:1100}];
+const PEOPLE=[{k:"member",l:"部員",play:true},{k:"sibling",l:"部員の兄弟姉妹",play:true},{k:"parent",l:"保護者",play:true},{k:"obog",l:"OB",note:"試合に参加する方のみ",play:false}];
+const BENTO=[{k:"A",l:"A：ロコモコ弁当のみ",note:"お菓子なし（保護者・OBなど）"},{k:"B",l:"B：和風弁当のみ",note:"お菓子なし（保護者・OBなど）"},{k:"C",l:"C：ロコモコ弁当＋お菓子・ジュース",note:"お菓子付き（部員・希望する兄弟姉妹）"},{k:"D",l:"D：和風弁当＋お菓子・ジュース",note:"お菓子付き（部員・希望する兄弟姉妹）"}];
 const $=s=>document.getElementById(s);
-const yen=n=>n.toLocaleString("ja-JP")+"円";
 const opts=(u)=>Array.from({length:CONFIG.max+1},(_,i)=>`<option value="${i}">${i}${u}</option>`).join("");
 const configured=!/ここに|000000/.test(CONFIG.formUrl+JSON.stringify(CONFIG.entry));
 const bg=$("bg"),cols=["#ffd36e","#ff6b6b","#ffffff","#7be0a4","#ffb86b"];
@@ -156,23 +151,15 @@ if(!configured)$("warn").classList.add("on");
 $("people").innerHTML=PEOPLE.map(p=>`<div class="row"><div class="lbl">${p.l}${p.note?`<small>${p.note}</small>`:""}</div><div class="sels">
   <label class="sel"><span>参加</span><select id="join_${p.k}">${opts("人")}</select></label>
   ${p.play?`<label class="sel"><span>試合</span><select id="play_${p.k}">${opts("人")}</select></label>`:""}</div></div>`).join("");
-$("bento").innerHTML=BENTO.map(b=>`<div class="row"><div class="lbl">${b.l}<small>${yen(b.p)}／個</small></div><select id="bento_${b.k}">${opts("個")}</select></div>`).join("");
+$("bento").innerHTML=BENTO.map(b=>`<div class="row"><div class="lbl">${b.l}<small>${b.note}</small></div><select id="bento_${b.k}">${opts("個")}</select></div>`).join("");
 
 const val=id=>+(($(id)||{}).value||0);
 const att=()=>(document.querySelector("input[name=att]:checked")||{}).value||"";
-function calc(){
-  const lines=[];
-  const m=val("join_member");
-  if(CONFIG.memberFee>0&&m>0)lines.push(["部員参加費（"+m+"人）",m*CONFIG.memberFee]);
-  BENTO.forEach(b=>{const n=val("bento_"+b.k);if(n>0)lines.push([b.s+"（"+n+"個）",n*b.p])});
-  return {lines,total:lines.reduce((s,l)=>s+l[1],0)};
-}
+const bentoCount=()=>BENTO.reduce((s,b)=>s+val("bento_"+b.k),0);
+const peopleCount=()=>PEOPLE.reduce((s,p)=>s+val("join_"+p.k),0);
 function render(){
   const go=att()==="参加";
   $("go").classList.toggle("hide",!go);$("skip").classList.toggle("on",att()==="欠席");
-  const c=calc();
-  $("pay").innerHTML=(c.lines.length?c.lines.map(l=>`<div class="line"><span>${l[0]}</span><b>${yen(l[1])}</b></div>`).join(""):`<div class="empty">人数・お弁当を選ぶと自動で計算されます。</div>`)
-    +`<div class="total"><span>お支払い合計</span><b>${yen(c.total)}</b></div>`;
 }
 document.querySelectorAll("select").forEach(s=>s.addEventListener("change",()=>{
   const k=s.id.split("_")[1];
@@ -198,7 +185,7 @@ $("f").addEventListener("submit",e=>{
   if(a==="参加"){
     PEOPLE.forEach(p=>{data.push([E["join_"+p.k],val("join_"+p.k)]);if(p.play)data.push([E["play_"+p.k],val("play_"+p.k)])});
     BENTO.forEach(b=>data.push([E["bento_"+b.k],val("bento_"+b.k)]));
-    if(E.total)data.push([E.total,calc().total]);
+    if(E.total)data.push([E.total,""]);
   }
   data.push(["pageHistory","0"]);
   const f=document.createElement("form");
@@ -206,7 +193,7 @@ $("f").addEventListener("submit",e=>{
   data.forEach(([n,v])=>{if(!n)return;const i=document.createElement("input");i.type="hidden";i.name=n;i.value=String(v);f.appendChild(i)});
   document.body.appendChild(f);
   $("send").disabled=true;msg("送信中…");waiting=true;
-  $("doneSum").textContent=a==="参加"?"お支払い合計："+yen(calc().total):"欠席で受け付けました。";
+  $("doneSum").textContent=a==="参加"?"参加"+peopleCount()+"人・お弁当"+bentoCount()+"個で受け付けました。":"欠席で受け付けました。";
   f.submit();
   setTimeout(()=>{if(waiting){waiting=false;$("send").disabled=false;msg("送信を確認できませんでした。通信状況を確認してもう一度お試しください。",true)}},15000);
 });
