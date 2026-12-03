@@ -115,7 +115,7 @@ body{background:#0b2a1f}
       <div id="bento"></div>
       <hr>
       <h2>⑤ お菓子の数</h2>
-      <p class="hint">部員とOB/OGのお菓子は、こちらで用意します。兄弟姉妹は、「お菓子のみ」と「お菓子とジュースのセット」の希望人数を、それぞれ選んでください（お菓子のみは1人300円）。</p>
+      <p class="hint">部員とOB/OGのお菓子は、こちらで用意します。兄弟姉妹は、希望する人数を選んでください。「お菓子のみ」は1人300円です。「お菓子・ジュースのセット」は、お弁当と一緒に頼む場合のみで、お弁当とセットで1人1,100円です（お弁当も上で選んでください）。</p>
       <div id="swBox"></div>
       <hr>
       <div class="noteb"><b>アレルギーがある方へ</b><br>アレルギー対応のお弁当への変更は難しいため、その場合は各自お弁当をご持参ください。昼食の時にお渡しできるのはお菓子のみとなります。</div>
@@ -174,7 +174,7 @@ if(!configured)$("warn").classList.add("on");
 const sel=(id,t,u)=>`<label class="sel"><span>${t}</span><select id="${id}">${opts(u||"人")}</select></label>`;
 $("people").innerHTML=ROWS.map(r=>`<div class="row grp"><div class="lbl">${r.l}${r.note?`<small>${r.note}</small>`:""}</div><div class="sels">${sel("join_"+r.k,"クリスマス会")}${r.play?sel("play_"+r.k,"試合"):""}</div></div>`).join("");
 $("bento").innerHTML=BENTO.map(b=>`<div class="row"><div class="lbl">${b.l}</div><select id="bento_${b.k}">${opts("個")}</select></div>`).join("");
-$("swBox").innerHTML=`<p class="sum" id="swNote"></p><div class="row"><div class="lbl">お菓子のみ（兄弟姉妹）</div><select id="sweets_sibling">${opts("人")}</select></div><div class="row"><div class="lbl">お菓子とジュースのセット（兄弟姉妹）</div><select id="sweets_set">${opts("人")}</select></div>`;
+$("swBox").innerHTML=`<p class="sum" id="swNote"></p><div class="row"><div class="lbl">お菓子のみ（300円）<small>兄弟姉妹</small></div><select id="sweets_sibling">${opts("人")}</select></div><div class="row"><div class="lbl">お弁当＋お菓子・ジュースのセット（1,100円）<small>兄弟姉妹・お弁当も必要</small></div><select id="sweets_set">${opts("人")}</select></div>`;
 
 const val=id=>+(($(id)||{}).value||0);
 const att=()=>(document.querySelector("input[name=att]:checked")||{}).value||"";
@@ -211,6 +211,7 @@ $("f").addEventListener("submit",e=>{
   if(!a){msg("出欠（参加／欠席）を選んでください。",true);return}
   if(a==="参加"&&total()===0){msg("参加人数を選んでください。",true);return}
   if(a==="欠席"&&!sweetsAbs()){msg("お菓子だけ受け取るか（いる／いらない）を選んでください。",true);return}
+  if(a==="参加"&&val("sweets_set")>bentoCount()){msg("お菓子・ジュースのセットはお弁当と一緒の注文です。お弁当の数を、セットの人数以上にしてください。",true);return}
   if(!configured){msg("送信先が未設定のため送信できません（プレビュー）。",true);return}
   const E=CONFIG.entry,data=[[E.names,names],[E.att,a]];
   if(a==="参加"){
