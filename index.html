@@ -130,15 +130,13 @@ const CONFIG = {
     play_sibling: "entry.504982912", //                      兄弟姉妹
     bento_A: "entry.1593988414",      // ④ お弁当 A
     bento_B: "entry.171932652",      //          B
-    bento_C: "entry.1519168072",      //          C
-    bento_D: "entry.1247357735",      //          D
     total:   ""                       // 金額の集計はしないため送信しない
   }
 };
 /* ================================================================ */
 {
 const PEOPLE=[{k:"member",l:"部員",play:true},{k:"sibling",l:"部員の兄弟姉妹",play:true},{k:"parent",l:"保護者",play:true},{k:"obog",l:"OB",note:"試合に参加する方のみ",play:false}];
-const BENTO=[{k:"A",l:"A：ロコモコ弁当のみ",note:"お菓子なし（保護者・OBなど）"},{k:"B",l:"B：和風弁当のみ",note:"お菓子なし（保護者・OBなど）"},{k:"C",l:"C：ロコモコ弁当＋お菓子・ジュース",note:"お菓子付き（部員・希望する兄弟姉妹）"},{k:"D",l:"D：和風弁当＋お菓子・ジュース",note:"お菓子付き（部員・希望する兄弟姉妹）"}];
+const BENTO=[{k:"A",l:"A：ロコモコ弁当",note:""},{k:"B",l:"B：和風弁当",note:""}];
 const $=s=>document.getElementById(s);
 const opts=(u)=>Array.from({length:CONFIG.max+1},(_,i)=>`<option value="${i}">${i}${u}</option>`).join("");
 const configured=!/ここに|000000/.test(CONFIG.formUrl+JSON.stringify(CONFIG.entry));
@@ -151,7 +149,7 @@ if(!configured)$("warn").classList.add("on");
 $("people").innerHTML=PEOPLE.map(p=>`<div class="row"><div class="lbl">${p.l}${p.note?`<small>${p.note}</small>`:""}</div><div class="sels">
   <label class="sel"><span>参加</span><select id="join_${p.k}">${opts("人")}</select></label>
   ${p.play?`<label class="sel"><span>試合</span><select id="play_${p.k}">${opts("人")}</select></label>`:""}</div></div>`).join("");
-$("bento").innerHTML=BENTO.map(b=>`<div class="row"><div class="lbl">${b.l}<small>${b.note}</small></div><select id="bento_${b.k}">${opts("個")}</select></div>`).join("");
+$("bento").innerHTML=BENTO.map(b=>`<div class="row"><div class="lbl">${b.l}${b.note?`<small>${b.note}</small>`:""}</div><select id="bento_${b.k}">${opts("個")}</select></div>`).join("");
 
 const val=id=>+(($(id)||{}).value||0);
 const att=()=>(document.querySelector("input[name=att]:checked")||{}).value||"";
