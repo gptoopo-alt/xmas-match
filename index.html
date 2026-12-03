@@ -29,7 +29,7 @@ select{appearance:none;-webkit-appearance:none;font:inherit;font-size:16px;color
 .sel select{min-width:96px}
 .ifgo.hide,.ifabs.hide{display:none}
 .chk{display:flex;flex-direction:column;gap:10px}.chk label{display:flex;align-items:center;gap:12px;font-size:17px;min-height:48px;padding:0 14px;border:1.5px solid #cfd2d8;border-radius:14px;cursor:pointer}.chk input{width:24px;height:24px;accent-color:var(--ink);margin:0}
-.grp{border-top:1px solid var(--line);padding-top:8px;margin-top:6px}.gh{font-weight:700;font-size:17px;padding:4px 0}
+.grp{border-top:1px solid var(--line);padding-top:8px;margin-top:6px}.gh{font-weight:700;font-size:17px;padding:4px 0}.gn{display:block;font-weight:500;color:var(--mut);font-size:13px}
 .row.sub{padding:6px 0 6px 12px}.row.sub .lbl{font-weight:500}
 .skip{display:none;background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px;margin-top:14px}
 .skip.on{display:block}
@@ -109,6 +109,7 @@ body{background:#0b2a1f}
       <div id="people"></div>
       <hr>
       <h2>④ お弁当注文</h2>
+      <p class="hint">部員は1,100円にお弁当代が込みです。その他の方は1食630円です。</p>
       <div id="bento"></div>
     </div>
 
@@ -153,10 +154,10 @@ const CONFIG = {
 /* ================================================================ */
 {
 const GROUPS=[
- {l:"部員",join:[{k:"member",l:""}],play:"member",auto:true},
- {l:"部員の兄弟姉妹",join:[{k:"sibling",l:"お菓子あり"},{k:"sibling_no",l:"お菓子なし"}],play:"sibling"},
- {l:"保護者",join:[{k:"parent",l:""}],play:"parent"},
- {l:"OB",note:"試合に参加する方のみ",join:[{k:"obog",l:""}],play:""}];
+ {l:"部員",note:"1,100円（お弁当・お菓子・ジュース込み）",join:[{k:"member",l:""}],play:"member",auto:true},
+ {l:"部員の兄弟姉妹",note:"OBではない兄弟姉妹",join:[{k:"sibling",l:"お菓子あり（300円）"},{k:"sibling_no",l:"お菓子なし（0円）"}],play:"sibling"},
+ {l:"保護者",note:"お弁当ありの場合は630円",join:[{k:"parent",l:""}],play:"parent"},
+ {l:"OB",note:"お菓子のプレゼントがあります（試合に参加する方のみ）",join:[{k:"obog",l:""}],play:""}];
 const JOINKEYS=GROUPS.flatMap(g=>g.join.map(j=>j.k));
 const BENTO=[{k:"A",l:"A：ロコモコ弁当",note:""},{k:"B",l:"B：和風弁当",note:""},{k:"C",l:"C：中華弁当",note:""},{k:"D",l:"D：洋風弁当",note:""}];
 const $=s=>document.getElementById(s);
@@ -171,7 +172,7 @@ if(!configured)$("warn").classList.add("on");
 const sel=(id,t)=>`<label class="sel"><span>${t}</span><select id="${id}">${opts("人")}</select></label>`;
 $("people").innerHTML=GROUPS.map(g=>g.join.length===1
  ?`<div class="row grp"><div class="lbl">${g.l}${g.note?`<small>${g.note}</small>`:""}</div><div class="sels">${sel("join_"+g.join[0].k,g.play&&!g.auto?"参加":"参加人数")}${g.play&&!g.auto?sel("play_"+g.play,"試合"):""}</div></div>`
- :`<div class="grp"><div class="gh">${g.l}</div>${g.join.map(j=>`<div class="row sub"><div class="lbl">${j.l}</div>${sel("join_"+j.k,"参加")}</div>`).join("")}<div class="row sub"><div class="lbl">うち試合に参加<small>お菓子の有無は問わず合計</small></div>${sel("play_"+g.play,"試合")}</div></div>`).join("");
+ :`<div class="grp"><div class="gh">${g.l}${g.note?`<small class="gn">${g.note}</small>`:""}</div>${g.join.map(j=>`<div class="row sub"><div class="lbl">${j.l}</div>${sel("join_"+j.k,"参加")}</div>`).join("")}<div class="row sub"><div class="lbl">うち試合に参加<small>お菓子の有無は問わず合計</small></div>${sel("play_"+g.play,"試合")}</div></div>`).join("");
 $("bento").innerHTML=BENTO.map(b=>`<div class="row"><div class="lbl">${b.l}${b.note?`<small>${b.note}</small>`:""}</div><select id="bento_${b.k}">${opts("個")}</select></div>`).join("");
 
 const val=id=>+(($(id)||{}).value||0);
