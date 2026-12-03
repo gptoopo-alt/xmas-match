@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>参加確認・お弁当注文（B案）</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#16181d;--mut:#6b7079;--line:#e3e5e9;--soft:#f1f2f4;--acc:#1f7a4d;--bad:#c0392b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px 12px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 20px}
+h1{margin:0;font-size:26px;line-height:1.25}
+.lead{margin:4px 0 0;font-size:18px;font-weight:700}
+.note{margin:6px 0 0;color:var(--mut);font-size:14px}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+h2{font-size:19px;margin:26px 0 10px}
+.hint{color:var(--mut);font-size:14px;margin:-4px 0 10px}
+textarea{width:100%;min-height:76px;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid #cfd2d8;border-radius:14px;resize:vertical}
+.radios{display:flex;gap:28px}
+.radios label{display:flex;align-items:center;gap:10px;font-size:18px;min-height:44px;cursor:pointer}
+.radios input{width:26px;height:26px;accent-color:var(--ink);margin:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:10px 0}
+.lbl{font-weight:700;font-size:17px}.lbl small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.sels{display:flex;gap:8px}
+.sel{display:flex;flex-direction:column;align-items:center}
+.sel span{font-size:12px;color:var(--mut)}
+select{appearance:none;-webkit-appearance:none;font:inherit;font-size:16px;color:var(--ink);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%2316181d' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 14px center;border:1.5px solid #cfd2d8;border-radius:999px;padding:9px 38px 9px 18px;min-height:46px;min-width:108px}
+.sel select{min-width:96px}
+.ifgo.hide,.ifabs.hide{display:none}
+.chk{display:flex;flex-direction:column;gap:10px}.chk label{display:flex;align-items:center;gap:12px;font-size:17px;min-height:48px;padding:0 14px;border:1.5px solid #cfd2d8;border-radius:14px;cursor:pointer}.chk input{width:24px;height:24px;accent-color:var(--ink);margin:0}
+.grp{border-top:1px solid var(--line);padding-top:8px;margin-top:6px}.gh{font-weight:700;font-size:17px;padding:4px 0}.gn{display:block;font-weight:500;color:var(--mut);font-size:13px}
+.row.sub{padding:6px 0 6px 12px}.row.sub .lbl{font-weight:500}
+.skip{display:none;background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px;margin-top:14px}
+.skip.on{display:block}
+.pay .line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;font-size:17px}
+.pay .line span{color:var(--mut)}.pay .line b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.total{background:var(--soft);border-radius:16px;padding:14px 16px;margin-top:10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.total span{font-size:16px;color:var(--mut)}.total b{font-size:26px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.empty{color:var(--mut);font-size:15px;padding:6px 0}
+.send{display:block;width:100%;margin-top:24px;font:inherit;font-weight:700;font-size:18px;color:#fff;background:var(--ink);border:0;border-radius:999px;min-height:54px;cursor:pointer}
+.send:disabled{opacity:.5}
+.msg{min-height:1.5em;margin:10px 0 0;font-weight:700;text-align:center}.msg.err{color:var(--bad)}
+.warn{display:none;background:#fff4e5;border:1px solid #f3c98b;border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:14px}.warn.on{display:block}
+.done{display:none;text-align:center;padding:40px 10px}.done h2{font-size:24px}
+body.sent .card form{display:none}body.sent .done{display:block}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+body{background:#0b2a1f}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(120% 70% at 20% 0%,#1d4a3a 0%,transparent 60%),radial-gradient(90% 60% at 100% 100%,#4a1426 0%,transparent 65%),linear-gradient(170deg,#0b2a1f,#10304a 60%,#2d0f1d)}
+.bg i{position:absolute;border-radius:50%;filter:blur(1.5px);animation:tw 4s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.25;transform:scale(.9)}to{opacity:.9;transform:scale(1.08)}}
+.wrap{position:relative;margin-top:92px}
+.wrap .card{position:relative;z-index:1}
+.santa{position:absolute;z-index:0;top:-86px;right:22px;width:128px;height:auto}
+.santa .arm{transform-origin:110px 86px;animation:wave 1s ease-in-out infinite alternate}
+@keyframes wave{from{transform:rotate(-12deg)}to{transform:rotate(24deg)}}
+@media(prefers-reduced-motion:reduce){.bg i,.santa .arm{animation:none}}
+.noteb{background:var(--soft);border-radius:14px;padding:14px 16px;font-size:15px;margin-top:6px}.sum{font-size:14px;color:var(--mut);margin:-2px 0 8px}.sum b{color:var(--ink)}
+.ifsw.hide{display:none}
+</style>
+</head>
+<body>
+<div class="bg" id="bg" aria-hidden="true"></div>
+<main>
+<div class="warn" id="warn">⚠️ Googleフォームの送信先がまだ設定されていません（プレビュー表示中）。送信はできません。</div>
+<div class="wrap">
+<svg class="santa" viewBox="0 0 140 100" aria-hidden="true">
+  <g class="arm"><rect x="104" y="38" width="13" height="50" rx="6.5" fill="#d6283a"/><circle cx="110.5" cy="36" r="9" fill="#fff"/></g>
+  <path d="M24 100 C26 78 44 68 70 68 C96 68 114 78 116 100Z" fill="#d6283a"/>
+  <rect x="63" y="68" width="14" height="32" fill="#fff" opacity=".9"/>
+  <circle cx="70" cy="48" r="22" fill="#f6c9a8"/>
+  <circle cx="54" cy="51" r="3.6" fill="#f08a8a" opacity=".55"/><circle cx="86" cy="51" r="3.6" fill="#f08a8a" opacity=".55"/>
+  <circle cx="62" cy="45" r="2.3" fill="#222"/><circle cx="78" cy="45" r="2.3" fill="#222"/>
+  <path d="M47 48 C44 78 96 78 93 48 C86 57 54 57 47 48Z" fill="#fff"/>
+  <ellipse cx="62" cy="56" rx="9" ry="4.5" fill="#fff"/><ellipse cx="78" cy="56" rx="9" ry="4.5" fill="#fff"/>
+  <circle cx="70" cy="52" r="4" fill="#f0a58a"/>
+  <path d="M46 38 C45 16 66 6 92 13 C86 18 92 28 95 38Z" fill="#d6283a"/>
+  <rect x="43" y="33" width="54" height="11" rx="5.5" fill="#fff"/>
+  <circle cx="93" cy="13" r="6.5" fill="#fff"/>
+</svg>
+<div class="card">
+  <h1 id="ttl"></h1>
+  <p class="lead">参加確認・お弁当注文アンケート</p>
+  <p class="note">各家庭1回の回答をお願いします。</p>
+  <hr>
+  <form id="f" novalidate>
+    <h2>① 部員名</h2>
+    <p class="hint">兄弟で在籍している場合は全員分を入力してください。</p>
+    <textarea id="names" placeholder="例：山田花子、山田太郎"></textarea>
+
+    <h2>② 出欠</h2>
+    <div class="radios">
+      <label><input type="radio" name="att" value="参加">参加</label>
+      <label><input type="radio" name="att" value="欠席">欠席</label>
+    </div>
+
+    <div class="ifabs hide" id="abs">
+      <h2>お菓子の受け取り</h2>
+      <p class="hint">欠席の方：お菓子だけ受け取りますか？</p>
+      <div class="chk">
+        <label><input type="radio" name="sweets" value="いる（300円）">いる（300円）</label>
+        <label><input type="radio" name="sweets" value="いらない">いらない</label>
+      </div>
+    </div>
+
+    <div class="ifgo hide" id="go">
+      <h2>③ 参加人数</h2>
+      <p class="hint">クリスマス会に参加する人数と、試合に出る人数を選んでください。</p>
+      <div id="people"></div>
+      <hr>
+      <h2>④ お弁当の数</h2>
+      <p class="hint">お弁当は、部員が1,100円（お弁当・お菓子・ジュース込み）、その他の方は1食630円です。種類ごとに個数を選んでください。アレルギーがある方は、一番下の注意書きをご確認ください。</p>
+      <p class="sum" id="bsum"></p>
+      <div id="bento"></div>
+      <hr>
+      <h2>⑤ お菓子の数</h2>
+      <p class="hint">部員とOB/OGのお菓子は、こちらで用意します。兄弟姉妹は、お菓子を希望する人数を選んでください（お菓子は1人300円。お弁当も頼む場合は、お弁当＋お菓子・ジュースのセットで1,100円です）。</p>
+      <div id="swBox"></div>
+      <hr>
+      <div class="noteb"><b>アレルギーがある方へ</b><br>アレルギー対応のお弁当への変更は難しいため、その場合は各自お弁当をご持参ください。昼食はお菓子のみとなります。お弁当の数には含めないでください。</div>
+    </div>
+
+    <button class="send" id="send" type="submit">送信する</button>
+    <p class="msg" id="msg" role="status"></p>
+  </form>
+  <div class="done"><h2>送信しました</h2><p>ご回答ありがとうございました。</p><p id="doneSum" class="note"></p></div>
+</div>
+</div>
+</main>
+<iframe name="gf_target" id="gf_target" style="display:none" title="送信用"></iframe>
+
+<script>
+/* ===== ここだけ設定してください ===================================
+   formUrl : Googleフォームの送信先（.../formResponse で終わるURL）
+   entry   : 各質問の entry 番号（スクリプトの実行ログに出ます）
+   ================================================================ */
+const CONFIG = {
+  title: "🎄 クリスマスマッチ",
+  max: 5,
+  formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSe8C6HqiRZyggjjvSHSsyMciIEsAIyvRcD4GR3ExJ_ZLcQYvw/formResponse",
+  entry: {
+    names: "entry.1050942799",
+    att:   "entry.374052047",
+    join_member:  "entry.822897586",
+    join_parent:  "entry.1204155418",
+    join_sibling: "entry.134006125",
+    join_obog:    "entry.1012964337",
+    play_parent:  "entry.290399899",
+    play_sibling: "entry.83374705",
+    play_obog:    "entry.443648014",
+    bento_A: "entry.495387906",
+    bento_B: "entry.1501465316",
+    bento_C: "entry.1218146727",
+    bento_D: "entry.856597240",
+    sweets_sibling: "entry.772899179",
+    sweets_abs:     "entry.1342974461"
+  }
+};
+/* ================================================================ */
+{
+const ROWS=[{k:"member",l:"部員",note:"全員が試合に出る前提です",play:false},{k:"parent",l:"保護者",play:true},{k:"sibling",l:"兄弟姉妹",play:true},{k:"obog",l:"OB/OG",play:true}];
+const BENTO=[{k:"A",l:"A：ロコモコ弁当"},{k:"B",l:"B：和風弁当"},{k:"C",l:"C：中華弁当"},{k:"D",l:"D：洋風弁当"}];
+const $=s=>document.getElementById(s);
+const opts=(u,n)=>Array.from({length:(n??CONFIG.max)+1},(_,i)=>`<option value="${i}">${i}${u}</option>`).join("");
+const configured=!/ここに|000000/.test(CONFIG.formUrl+JSON.stringify(CONFIG.entry));
+const bg=$("bg"),cols=["#ffd36e","#ff6b6b","#ffffff","#7be0a4","#ffb86b"];
+for(let i=0;i<26;i++){const e=document.createElement("i"),s=14+((i*37)%46);
+ e.style.cssText=`left:${(i*53)%100}%;top:${(i*29+11)%100}%;width:${s}px;height:${s}px;background:radial-gradient(circle,${cols[i%5]} 0%,${cols[i%5]}88 45%,transparent 72%);animation-delay:${-(i*0.7)%4}s;animation-duration:${3+(i%4)}s`;bg.appendChild(e)}
+$("ttl").textContent=CONFIG.title;
+if(!configured)$("warn").classList.add("on");
+
+const sel=(id,t,u)=>`<label class="sel"><span>${t}</span><select id="${id}">${opts(u||"人")}</select></label>`;
+$("people").innerHTML=ROWS.map(r=>`<div class="row grp"><div class="lbl">${r.l}${r.note?`<small>${r.note}</small>`:""}</div><div class="sels">${sel("join_"+r.k,"クリスマス会")}${r.play?sel("play_"+r.k,"試合"):""}</div></div>`).join("");
+$("bento").innerHTML=BENTO.map(b=>`<div class="row"><div class="lbl">${b.l}</div><select id="bento_${b.k}">${opts("個")}</select></div>`).join("");
+$("swBox").innerHTML=`<div class="row"><div class="lbl">お菓子を希望する兄弟姉妹<small id="swNote"></small></div><select id="sweets_sibling">${opts("人")}</select></div>`;
+
+const val=id=>+(($(id)||{}).value||0);
+const att=()=>(document.querySelector("input[name=att]:checked")||{}).value||"";
+const sweetsAbs=()=>(document.querySelector("input[name=sweets]:checked")||{}).value||"";
+const total=()=>ROWS.reduce((s,r)=>s+val("join_"+r.k),0);
+const bentoCount=()=>BENTO.reduce((s,b)=>s+val("bento_"+b.k),0);
+function render(){
+  const a=att();
+  $("go").classList.toggle("hide",a!=="参加");$("abs").classList.toggle("hide",a!=="欠席");
+  const n=val("join_sibling"),sw=$("sweets_sibling");
+  if(+sw.value>n)sw.value=n;
+  Array.from(sw.options).forEach(o=>{o.disabled=+o.value>n});
+  sw.disabled=n===0;$("swNote").textContent=n===0?"兄弟姉妹の参加がないため、選ぶ必要はありません":"兄弟姉妹の参加は"+n+"人";
+  $("bsum").innerHTML="参加人数 合計：<b>"+total()+"人</b>　／　お弁当：<b>"+bentoCount()+"個</b>";
+}
+document.querySelectorAll("select").forEach(s=>s.addEventListener("change",()=>{
+  ROWS.forEach(r=>{if(r.play&&val("play_"+r.k)>val("join_"+r.k))$("play_"+r.k).value=val("join_"+r.k)});
+  render();
+}));
+document.querySelectorAll("input[name=att]").forEach(r=>r.addEventListener("change",render));
+render();
+
+const msg=(t,e)=>{$("msg").textContent=t;$("msg").className="msg"+(e?" err":"")};
+let waiting=false;
+$("gf_target").addEventListener("load",()=>{if(!waiting)return;waiting=false;document.body.classList.add("sent");window.scrollTo(0,0)});
+
+$("f").addEventListener("submit",e=>{
+  e.preventDefault();
+  const names=$("names").value.trim(),a=att();
+  if(!names){msg("部員名を入力してください。",true);$("names").focus();return}
+  if(!a){msg("出欠（参加／欠席）を選んでください。",true);return}
+  if(a==="参加"&&total()===0){msg("参加人数を選んでください。",true);return}
+  if(a==="欠席"&&!sweetsAbs()){msg("お菓子だけ受け取るか（いる／いらない）を選んでください。",true);return}
+  if(!configured){msg("送信先が未設定のため送信できません（プレビュー）。",true);return}
+  const E=CONFIG.entry,data=[[E.names,names],[E.att,a]];
+  if(a==="参加"){
+    ROWS.forEach(r=>{data.push([E["join_"+r.k],val("join_"+r.k)]);if(r.play)data.push([E["play_"+r.k],val("play_"+r.k)])});
+    BENTO.forEach(b=>data.push([E["bento_"+b.k],val("bento_"+b.k)]));
+    data.push([E.sweets_sibling,val("sweets_sibling")]);
+  }else data.push([E.sweets_abs,sweetsAbs()]);
+  data.push(["pageHistory","0"]);
+  const f=document.createElement("form");
+  f.method="POST";f.action=CONFIG.formUrl;f.target="gf_target";f.acceptCharset="UTF-8";f.style.display="none";
+  data.forEach(([n,v])=>{if(!n)return;const i=document.createElement("input");i.type="hidden";i.name=n;i.value=String(v);f.appendChild(i)});
+  document.body.appendChild(f);
+  $("send").disabled=true;msg("送信中…");waiting=true;
+  $("doneSum").textContent=a==="参加"?"参加"+total()+"人・お弁当"+bentoCount()+"個で受け付けました。":"欠席で受け付けました。お菓子："+sweetsAbs();
+  f.submit();
+  setTimeout(()=>{if(waiting){waiting=false;$("send").disabled=false;msg("送信を確認できませんでした。通信状況を確認してもう一度お試しください。",true)}},15000);
+});
+}
+</script>
+</body>
+</html>
