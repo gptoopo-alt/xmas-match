@@ -27,7 +27,8 @@ textarea{width:100%;min-height:76px;font:inherit;font-size:16px;padding:12px 14p
 .sel span{font-size:12px;color:var(--mut)}
 select{appearance:none;-webkit-appearance:none;font:inherit;font-size:16px;color:var(--ink);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%2316181d' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 14px center;border:1.5px solid #cfd2d8;border-radius:999px;padding:9px 38px 9px 18px;min-height:46px;min-width:108px}
 .sel select{min-width:96px}
-.ifgo.hide{display:none}
+.ifgo.hide,.ifabs.hide{display:none}
+.chk{display:flex;flex-direction:column;gap:10px}.chk label{display:flex;align-items:center;gap:12px;font-size:17px;min-height:48px;padding:0 14px;border:1.5px solid #cfd2d8;border-radius:14px;cursor:pointer}.chk input{width:24px;height:24px;accent-color:var(--ink);margin:0}
 .grp{border-top:1px solid var(--line);padding-top:8px;margin-top:6px}.gh{font-weight:700;font-size:17px;padding:4px 0}
 .row.sub{padding:6px 0 6px 12px}.row.sub .lbl{font-weight:500}
 .skip{display:none;background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px;margin-top:14px}
@@ -91,7 +92,16 @@ body{background:#0b2a1f}
       <label><input type="radio" name="att" value="参加">参加</label>
       <label><input type="radio" name="att" value="欠席">欠席</label>
     </div>
-    <div class="skip" id="skip">欠席の場合、③・④の回答は不要です。このまま送信してください。</div>
+    <div class="skip" id="skip">欠席の場合、下の「お菓子だけ受け取りますか？」だけお答えください。</div>
+
+    <div class="ifabs hide" id="abs">
+      <h2>③ お菓子の受け取り</h2>
+      <p class="hint">欠席の方：お菓子だけ受け取りますか？</p>
+      <div class="chk" id="sweetsBox">
+        <label><input type="radio" name="sweets" value="いる（300円）">いる（300円）</label>
+        <label><input type="radio" name="sweets" value="いらない">いらない</label>
+      </div>
+    </div>
 
     <div class="ifgo hide" id="go">
       <h2>③ 参加人数</h2>
@@ -136,6 +146,7 @@ const CONFIG = {
     bento_B: "entry.171932652",      //          B
     bento_C: "entry.801682988",      //          C
     bento_D: "entry.111592761",      //          D
+    sweets:  "entry.1045724871",      // 欠席の方：お菓子だけ受け取りますか？（選択肢の文字はフォームと完全に同じにする）
     total:   ""                       // 金額の集計はしないため送信しない
   }
 };
@@ -164,13 +175,14 @@ $("people").innerHTML=GROUPS.map(g=>g.join.length===1
 $("bento").innerHTML=BENTO.map(b=>`<div class="row"><div class="lbl">${b.l}${b.note?`<small>${b.note}</small>`:""}</div><select id="bento_${b.k}">${opts("個")}</select></div>`).join("");
 
 const val=id=>+(($(id)||{}).value||0);
+const sweets=()=>(document.querySelector("input[name=sweets]:checked")||{}).value||"";
 const att=()=>(document.querySelector("input[name=att]:checked")||{}).value||"";
 const bentoCount=()=>BENTO.reduce((s,b)=>s+val("bento_"+b.k),0);
 const peopleCount=()=>JOINKEYS.reduce((s,k)=>s+val("join_"+k),0);
 const groupSum=g=>g.join.reduce((s,j)=>s+val("join_"+j.k),0);
 function render(){
   const go=att()==="参加";
-  $("go").classList.toggle("hide",!go);$("skip").classList.toggle("on",att()==="欠席");
+  $("go").classList.toggle("hide",!go);$("abs").classList.toggle("hide",att()!=="欠席");$("skip").classList.toggle("on",att()==="欠席");
 }
 document.querySelectorAll("select").forEach(s=>s.addEventListener("change",()=>{
   GROUPS.forEach(g=>{if(g.play&&!g.auto&&val("play_"+g.play)>groupSum(g))$("play_"+g.play).value=groupSum(g)});
@@ -189,6 +201,7 @@ $("f").addEventListener("submit",e=>{
   if(!names){msg("部員名を入力してください。",true);$("names").focus();return}
   if(!a){msg("出欠（参加／欠席）を選んでください。",true);return}
   if(a==="参加"&&peopleCount()===0){msg("参加人数を選んでください。",true);return}
+  if(a==="欠席"&&!sweets()){msg("お菓子だけ受け取るか（いる／いらない）を選んでください。",true);return}
   if(!configured){msg("送信先が未設定のため送信できません（プレビュー）。",true);return}
   const E=CONFIG.entry,data=[[E.names,names],[E.att,a]];
   if(a==="参加"){
@@ -197,13 +210,14 @@ $("f").addEventListener("submit",e=>{
     BENTO.forEach(b=>data.push([E["bento_"+b.k],val("bento_"+b.k)]));
     if(E.total)data.push([E.total,""]);
   }
+  if(a==="欠席")data.push([E.sweets,sweets()]);
   data.push(["pageHistory","0"]);
   const f=document.createElement("form");
   f.method="POST";f.action=CONFIG.formUrl;f.target="gf_target";f.acceptCharset="UTF-8";f.style.display="none";
   data.forEach(([n,v])=>{if(!n)return;const i=document.createElement("input");i.type="hidden";i.name=n;i.value=String(v);f.appendChild(i)});
   document.body.appendChild(f);
   $("send").disabled=true;msg("送信中…");waiting=true;
-  $("doneSum").textContent=a==="参加"?"参加"+peopleCount()+"人・お弁当"+bentoCount()+"個で受け付けました。":"欠席で受け付けました。";
+  $("doneSum").textContent=a==="参加"?"参加"+peopleCount()+"人・お弁当"+bentoCount()+"個で受け付けました。":"欠席で受け付けました。お菓子："+sweets();
   f.submit();
   setTimeout(()=>{if(waiting){waiting=false;$("send").disabled=false;msg("送信を確認できませんでした。通信状況を確認してもう一度お試しください。",true)}},15000);
 });
