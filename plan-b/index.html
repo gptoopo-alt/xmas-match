@@ -119,6 +119,9 @@ body{background:#0b2a1f}
       <div id="swBox"></div>
       <hr>
       <div class="noteb"><b>アレルギーがある方へ</b><br>アレルギー対応のお弁当への変更は難しいため、その場合は各自お弁当をご持参ください。昼食の時にお渡しできるのはお菓子のみとなります。</div>
+      <h2>アレルギー・連絡事項</h2>
+      <p class="hint">アレルギーがある方や、連絡したいことがあれば書いてください（任意）。部員のアレルギーは、個別に対応します。</p>
+      <textarea id="allergy" placeholder="例：山田太郎：卵アレルギー"></textarea>
     </div>
 
     <button class="send" id="send" type="submit">送信する</button>
@@ -213,7 +216,7 @@ $("f").addEventListener("submit",e=>{
   if(a==="欠席"&&!sweetsAbs()){msg("お菓子だけ受け取るか（いる／いらない）を選んでください。",true);return}
   if(a==="参加"&&val("sweets_set")>bentoCount()){msg("お菓子・ジュースのセットはお弁当と一緒の注文です。お弁当の数を、セットの人数以上にしてください。",true);return}
   if(!configured){msg("送信先が未設定のため送信できません（プレビュー）。",true);return}
-  const E=CONFIG.entry,data=[[E.names,names],[E.att,a]];
+  const E=CONFIG.entry,al=a==="参加"?$("allergy").value.trim():"",data=[[E.names,al?names+"【アレルギー等】"+al:names],[E.att,a]];
   if(a==="参加"){
     ROWS.forEach(r=>{data.push([E["join_"+r.k],val("join_"+r.k)]);if(r.play)data.push([E["play_"+r.k],val("play_"+r.k)])});
     BENTO.forEach(b=>data.push([E["bento_"+b.k],val("bento_"+b.k)]));
