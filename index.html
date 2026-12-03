@@ -134,6 +134,8 @@ const CONFIG = {
     play_sibling: "entry.504982912", //                      兄弟姉妹
     bento_A: "entry.1593988414",      // ④ お弁当 A
     bento_B: "entry.171932652",      //          B
+    bento_C: "entry.801682988",      //          C
+    bento_D: "entry.111592761",      //          D
     total:   ""                       // 金額の集計はしないため送信しない
   }
 };
@@ -145,7 +147,7 @@ const GROUPS=[
  {l:"保護者",join:[{k:"parent",l:""}],play:"parent"},
  {l:"OB",note:"試合に参加する方のみ",join:[{k:"obog",l:""}],play:""}];
 const JOINKEYS=GROUPS.flatMap(g=>g.join.map(j=>j.k));
-const BENTO=[{k:"A",l:"A：ロコモコ弁当",note:""},{k:"B",l:"B：和風弁当",note:""}];
+const BENTO=[{k:"A",l:"A：ロコモコ弁当",note:""},{k:"B",l:"B：和風弁当",note:""},{k:"C",l:"C：中華弁当",note:""},{k:"D",l:"D：洋風弁当",note:""}];
 const $=s=>document.getElementById(s);
 const opts=(u)=>Array.from({length:CONFIG.max+1},(_,i)=>`<option value="${i}">${i}${u}</option>`).join("");
 const configured=!/ここに|000000/.test(CONFIG.formUrl+JSON.stringify(CONFIG.entry));
