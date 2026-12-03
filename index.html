@@ -28,6 +28,8 @@ textarea{width:100%;min-height:76px;font:inherit;font-size:16px;padding:12px 14p
 select{appearance:none;-webkit-appearance:none;font:inherit;font-size:16px;color:var(--ink);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%2316181d' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 14px center;border:1.5px solid #cfd2d8;border-radius:999px;padding:9px 38px 9px 18px;min-height:46px;min-width:108px}
 .sel select{min-width:96px}
 .ifgo.hide{display:none}
+.grp{border-top:1px solid var(--line);padding-top:8px;margin-top:6px}.gh{font-weight:700;font-size:17px;padding:4px 0}
+.row.sub{padding:6px 0 6px 12px}.row.sub .lbl{font-weight:500}
 .skip{display:none;background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px;margin-top:14px}
 .skip.on{display:block}
 .pay .line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;font-size:17px}
@@ -121,10 +123,12 @@ const CONFIG = {
   entry: {
     names: "entry.2062686403",       // ① 部員名
     att:   "entry.1264465628",       // ② 出欠
-    join_member:  "entry.1426305729", // ③ 参加人数：部員
-    join_parent:  "entry.1074437136", //            保護者
-    join_sibling: "entry.1085108093", //            兄弟姉妹
-    join_obog:    "entry.307877221", //            OBOG
+    join_member:     "entry.1426305729", // ③ 参加人数：部員（お菓子あり）
+    join_member_no:  "entry.1643237950", //            部員（お菓子なし）
+    join_parent:     "entry.1074437136", //            保護者
+    join_sibling:    "entry.1085108093", //            兄弟姉妹（お菓子あり）
+    join_sibling_no: "entry.1178323714", //            兄弟姉妹（お菓子なし）
+    join_obog:       "entry.307877221",  //            OBOG
     play_member:  "entry.1696509004", // ③ 試合に参加する人数：部員
     play_parent:  "entry.354085747", //                      保護者
     play_sibling: "entry.504982912", //                      兄弟姉妹
@@ -135,7 +139,12 @@ const CONFIG = {
 };
 /* ================================================================ */
 {
-const PEOPLE=[{k:"member",l:"部員",play:true},{k:"sibling",l:"部員の兄弟姉妹",play:true},{k:"parent",l:"保護者",play:true},{k:"obog",l:"OB",note:"試合に参加する方のみ",play:false}];
+const GROUPS=[
+ {l:"部員",join:[{k:"member",l:"お菓子あり"},{k:"member_no",l:"お菓子なし"}],play:"member"},
+ {l:"部員の兄弟姉妹",join:[{k:"sibling",l:"お菓子あり"},{k:"sibling_no",l:"お菓子なし"}],play:"sibling"},
+ {l:"保護者",join:[{k:"parent",l:""}],play:"parent"},
+ {l:"OB",note:"試合に参加する方のみ",join:[{k:"obog",l:""}],play:""}];
+const JOINKEYS=GROUPS.flatMap(g=>g.join.map(j=>j.k));
 const BENTO=[{k:"A",l:"A：ロコモコ弁当",note:""},{k:"B",l:"B：和風弁当",note:""}];
 const $=s=>document.getElementById(s);
 const opts=(u)=>Array.from({length:CONFIG.max+1},(_,i)=>`<option value="${i}">${i}${u}</option>`).join("");
@@ -146,23 +155,23 @@ for(let i=0;i<26;i++){const e=document.createElement("i"),s=14+((i*37)%46);
 $("ttl").textContent=CONFIG.title;
 if(!configured)$("warn").classList.add("on");
 
-$("people").innerHTML=PEOPLE.map(p=>`<div class="row"><div class="lbl">${p.l}${p.note?`<small>${p.note}</small>`:""}</div><div class="sels">
-  <label class="sel"><span>参加</span><select id="join_${p.k}">${opts("人")}</select></label>
-  ${p.play?`<label class="sel"><span>試合</span><select id="play_${p.k}">${opts("人")}</select></label>`:""}</div></div>`).join("");
+const sel=(id,t)=>`<label class="sel"><span>${t}</span><select id="${id}">${opts("人")}</select></label>`;
+$("people").innerHTML=GROUPS.map(g=>g.join.length===1
+ ?`<div class="row grp"><div class="lbl">${g.l}${g.note?`<small>${g.note}</small>`:""}</div><div class="sels">${sel("join_"+g.join[0].k,g.play?"参加":"参加人数")}${g.play?sel("play_"+g.play,"試合"):""}</div></div>`
+ :`<div class="grp"><div class="gh">${g.l}</div>${g.join.map(j=>`<div class="row sub"><div class="lbl">${j.l}</div>${sel("join_"+j.k,"参加")}</div>`).join("")}<div class="row sub"><div class="lbl">うち試合に参加<small>お菓子の有無は問わず合計</small></div>${sel("play_"+g.play,"試合")}</div></div>`).join("");
 $("bento").innerHTML=BENTO.map(b=>`<div class="row"><div class="lbl">${b.l}${b.note?`<small>${b.note}</small>`:""}</div><select id="bento_${b.k}">${opts("個")}</select></div>`).join("");
 
 const val=id=>+(($(id)||{}).value||0);
 const att=()=>(document.querySelector("input[name=att]:checked")||{}).value||"";
 const bentoCount=()=>BENTO.reduce((s,b)=>s+val("bento_"+b.k),0);
-const peopleCount=()=>PEOPLE.reduce((s,p)=>s+val("join_"+p.k),0);
+const peopleCount=()=>JOINKEYS.reduce((s,k)=>s+val("join_"+k),0);
+const groupSum=g=>g.join.reduce((s,j)=>s+val("join_"+j.k),0);
 function render(){
   const go=att()==="参加";
   $("go").classList.toggle("hide",!go);$("skip").classList.toggle("on",att()==="欠席");
 }
 document.querySelectorAll("select").forEach(s=>s.addEventListener("change",()=>{
-  const k=s.id.split("_")[1];
-  if(s.id.startsWith("play_")&&val("play_"+k)>val("join_"+k))$("join_"+k).value=s.value;
-  if(s.id.startsWith("join_")&&$("play_"+k)&&val("play_"+k)>val("join_"+k))$("play_"+k).value=s.value;
+  GROUPS.forEach(g=>{if(g.play&&val("play_"+g.play)>groupSum(g))$("play_"+g.play).value=groupSum(g)});
   render();
 }));
 document.querySelectorAll("input[name=att]").forEach(r=>r.addEventListener("change",render));
@@ -177,11 +186,12 @@ $("f").addEventListener("submit",e=>{
   const names=$("names").value.trim(),a=att();
   if(!names){msg("部員名を入力してください。",true);$("names").focus();return}
   if(!a){msg("出欠（参加／欠席）を選んでください。",true);return}
-  if(a==="参加"&&val("join_member")+val("join_parent")+val("join_sibling")+val("join_obog")===0){msg("参加人数を選んでください。",true);return}
+  if(a==="参加"&&peopleCount()===0){msg("参加人数を選んでください。",true);return}
   if(!configured){msg("送信先が未設定のため送信できません（プレビュー）。",true);return}
   const E=CONFIG.entry,data=[[E.names,names],[E.att,a]];
   if(a==="参加"){
-    PEOPLE.forEach(p=>{data.push([E["join_"+p.k],val("join_"+p.k)]);if(p.play)data.push([E["play_"+p.k],val("play_"+p.k)])});
+    JOINKEYS.forEach(k=>data.push([E["join_"+k],val("join_"+k)]));
+    GROUPS.forEach(g=>{if(g.play)data.push([E["play_"+g.play],val("play_"+g.play)])});
     BENTO.forEach(b=>data.push([E["bento_"+b.k],val("bento_"+b.k)]));
     if(E.total)data.push([E.total,""]);
   }
