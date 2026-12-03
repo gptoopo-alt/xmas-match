@@ -95,7 +95,7 @@ body{background:#0b2a1f}
 
     <div class="ifgo hide" id="go">
       <h2>③ 参加人数</h2>
-      <p class="hint">「参加」は当日来る人数、「試合」はそのうち試合に出る人数です。</p>
+      <p class="hint">当日来る人数を選んでください。部員は全員、試合に出る前提です。</p>
       <div id="people"></div>
       <hr>
       <h2>④ お弁当注文</h2>
@@ -140,7 +140,7 @@ const CONFIG = {
 /* ================================================================ */
 {
 const GROUPS=[
- {l:"部員",join:[{k:"member",l:"お菓子あり"},{k:"member_no",l:"お菓子なし"}],play:"member"},
+ {l:"部員",join:[{k:"member",l:""}],play:"member",auto:true},
  {l:"部員の兄弟姉妹",join:[{k:"sibling",l:"お菓子あり"},{k:"sibling_no",l:"お菓子なし"}],play:"sibling"},
  {l:"保護者",join:[{k:"parent",l:""}],play:"parent"},
  {l:"OB",note:"試合に参加する方のみ",join:[{k:"obog",l:""}],play:""}];
@@ -157,7 +157,7 @@ if(!configured)$("warn").classList.add("on");
 
 const sel=(id,t)=>`<label class="sel"><span>${t}</span><select id="${id}">${opts("人")}</select></label>`;
 $("people").innerHTML=GROUPS.map(g=>g.join.length===1
- ?`<div class="row grp"><div class="lbl">${g.l}${g.note?`<small>${g.note}</small>`:""}</div><div class="sels">${sel("join_"+g.join[0].k,g.play?"参加":"参加人数")}${g.play?sel("play_"+g.play,"試合"):""}</div></div>`
+ ?`<div class="row grp"><div class="lbl">${g.l}${g.note?`<small>${g.note}</small>`:""}</div><div class="sels">${sel("join_"+g.join[0].k,g.play&&!g.auto?"参加":"参加人数")}${g.play&&!g.auto?sel("play_"+g.play,"試合"):""}</div></div>`
  :`<div class="grp"><div class="gh">${g.l}</div>${g.join.map(j=>`<div class="row sub"><div class="lbl">${j.l}</div>${sel("join_"+j.k,"参加")}</div>`).join("")}<div class="row sub"><div class="lbl">うち試合に参加<small>お菓子の有無は問わず合計</small></div>${sel("play_"+g.play,"試合")}</div></div>`).join("");
 $("bento").innerHTML=BENTO.map(b=>`<div class="row"><div class="lbl">${b.l}${b.note?`<small>${b.note}</small>`:""}</div><select id="bento_${b.k}">${opts("個")}</select></div>`).join("");
 
@@ -171,7 +171,7 @@ function render(){
   $("go").classList.toggle("hide",!go);$("skip").classList.toggle("on",att()==="欠席");
 }
 document.querySelectorAll("select").forEach(s=>s.addEventListener("change",()=>{
-  GROUPS.forEach(g=>{if(g.play&&val("play_"+g.play)>groupSum(g))$("play_"+g.play).value=groupSum(g)});
+  GROUPS.forEach(g=>{if(g.play&&!g.auto&&val("play_"+g.play)>groupSum(g))$("play_"+g.play).value=groupSum(g)});
   render();
 }));
 document.querySelectorAll("input[name=att]").forEach(r=>r.addEventListener("change",render));
@@ -191,7 +191,7 @@ $("f").addEventListener("submit",e=>{
   const E=CONFIG.entry,data=[[E.names,names],[E.att,a]];
   if(a==="参加"){
     JOINKEYS.forEach(k=>data.push([E["join_"+k],val("join_"+k)]));
-    GROUPS.forEach(g=>{if(g.play)data.push([E["play_"+g.play],val("play_"+g.play)])});
+    GROUPS.forEach(g=>{if(g.play)data.push([E["play_"+g.play],g.auto?groupSum(g):val("play_"+g.play)])});
     BENTO.forEach(b=>data.push([E["bento_"+b.k],val("bento_"+b.k)]));
     if(E.total)data.push([E.total,""]);
   }
