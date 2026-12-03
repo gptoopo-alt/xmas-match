@@ -115,10 +115,10 @@ body{background:#0b2a1f}
       <div id="bento"></div>
       <hr>
       <h2>⑤ お菓子の数</h2>
-      <p class="hint">部員とOB/OGのお菓子は、こちらで用意します。兄弟姉妹は、お菓子を希望する人数を選んでください（お菓子は1人300円。お弁当も頼む場合は、お弁当＋お菓子・ジュースのセットで1,100円です）。</p>
+      <p class="hint">部員とOB/OGのお菓子は、こちらで用意します。兄弟姉妹は、「お菓子のみ」と「お菓子とジュースのセット」の希望人数を、それぞれ選んでください（お菓子のみは1人300円）。</p>
       <div id="swBox"></div>
       <hr>
-      <div class="noteb"><b>アレルギーがある方へ</b><br>アレルギー対応のお弁当への変更は難しいため、その場合は各自お弁当をご持参ください。昼食はお菓子のみとなります。お弁当の数には含めないでください。</div>
+      <div class="noteb"><b>アレルギーがある方へ</b><br>アレルギー対応のお弁当への変更は難しいため、その場合は各自お弁当をご持参ください。昼食の時にお渡しできるのはお菓子のみとなります。</div>
     </div>
 
     <button class="send" id="send" type="submit">送信する</button>
@@ -138,23 +138,24 @@ body{background:#0b2a1f}
 const CONFIG = {
   title: "🎄 クリスマスマッチ",
   max: 5,
-  formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSe8C6HqiRZyggjjvSHSsyMciIEsAIyvRcD4GR3ExJ_ZLcQYvw/formResponse",
+  formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdD8j84mrWRND9KlXo12v1BnVWcWqHsQCZCVDf6SorlO61wDw/formResponse",
   entry: {
-    names: "entry.1050942799",
-    att:   "entry.374052047",
-    join_member:  "entry.822897586",
-    join_parent:  "entry.1204155418",
-    join_sibling: "entry.134006125",
-    join_obog:    "entry.1012964337",
-    play_parent:  "entry.290399899",
-    play_sibling: "entry.83374705",
-    play_obog:    "entry.443648014",
-    bento_A: "entry.495387906",
-    bento_B: "entry.1501465316",
-    bento_C: "entry.1218146727",
-    bento_D: "entry.856597240",
-    sweets_sibling: "entry.772899179",
-    sweets_abs:     "entry.1342974461"
+    names: "entry.1725175879",
+    att:   "entry.902065812",
+    join_member:  "entry.1363116425",
+    join_parent:  "entry.1932309085",
+    join_sibling: "entry.1514421307",
+    join_obog:    "entry.1849853916",
+    play_parent:  "entry.1780756524",
+    play_sibling: "entry.1892293730",
+    play_obog:    "entry.12413576",
+    bento_A: "entry.1793665081",
+    bento_B: "entry.1577321989",
+    bento_C: "entry.1551161835",
+    bento_D: "entry.668034104",
+    sweets_sibling: "entry.184458533",
+    sweets_set: "entry.1353093408",
+    sweets_abs:     "entry.1665351382"
   }
 };
 /* ================================================================ */
@@ -173,7 +174,7 @@ if(!configured)$("warn").classList.add("on");
 const sel=(id,t,u)=>`<label class="sel"><span>${t}</span><select id="${id}">${opts(u||"人")}</select></label>`;
 $("people").innerHTML=ROWS.map(r=>`<div class="row grp"><div class="lbl">${r.l}${r.note?`<small>${r.note}</small>`:""}</div><div class="sels">${sel("join_"+r.k,"クリスマス会")}${r.play?sel("play_"+r.k,"試合"):""}</div></div>`).join("");
 $("bento").innerHTML=BENTO.map(b=>`<div class="row"><div class="lbl">${b.l}</div><select id="bento_${b.k}">${opts("個")}</select></div>`).join("");
-$("swBox").innerHTML=`<div class="row"><div class="lbl">お菓子を希望する兄弟姉妹<small id="swNote"></small></div><select id="sweets_sibling">${opts("人")}</select></div>`;
+$("swBox").innerHTML=`<p class="sum" id="swNote"></p><div class="row"><div class="lbl">お菓子のみ（兄弟姉妹）</div><select id="sweets_sibling">${opts("人")}</select></div><div class="row"><div class="lbl">お菓子とジュースのセット（兄弟姉妹）</div><select id="sweets_set">${opts("人")}</select></div>`;
 
 const val=id=>+(($(id)||{}).value||0);
 const att=()=>(document.querySelector("input[name=att]:checked")||{}).value||"";
@@ -183,10 +184,13 @@ const bentoCount=()=>BENTO.reduce((s,b)=>s+val("bento_"+b.k),0);
 function render(){
   const a=att();
   $("go").classList.toggle("hide",a!=="参加");$("abs").classList.toggle("hide",a!=="欠席");
-  const n=val("join_sibling"),sw=$("sweets_sibling");
-  if(+sw.value>n)sw.value=n;
-  Array.from(sw.options).forEach(o=>{o.disabled=+o.value>n});
-  sw.disabled=n===0;$("swNote").textContent=n===0?"兄弟姉妹の参加がないため、選ぶ必要はありません":"兄弟姉妹の参加は"+n+"人";
+  const n=val("join_sibling"),a1=$("sweets_sibling"),a2=$("sweets_set");
+  if(+a1.value>n)a1.value=n;
+  if(+a1.value+ +a2.value>n)a2.value=n-a1.value;
+  Array.from(a1.options).forEach(o=>{o.disabled=+o.value+ +a2.value>n});
+  Array.from(a2.options).forEach(o=>{o.disabled=+o.value+ +a1.value>n});
+  a1.disabled=a2.disabled=n===0;
+  $("swNote").textContent=n===0?"兄弟姉妹の参加がないため、選ぶ必要はありません。":"兄弟姉妹の参加は"+n+"人です。";
   $("bsum").innerHTML="参加人数 合計：<b>"+total()+"人</b>　／　お弁当：<b>"+bentoCount()+"個</b>";
 }
 document.querySelectorAll("select").forEach(s=>s.addEventListener("change",()=>{
@@ -212,7 +216,7 @@ $("f").addEventListener("submit",e=>{
   if(a==="参加"){
     ROWS.forEach(r=>{data.push([E["join_"+r.k],val("join_"+r.k)]);if(r.play)data.push([E["play_"+r.k],val("play_"+r.k)])});
     BENTO.forEach(b=>data.push([E["bento_"+b.k],val("bento_"+b.k)]));
-    data.push([E.sweets_sibling,val("sweets_sibling")]);
+    data.push([E.sweets_sibling,val("sweets_sibling")],[E.sweets_set,val("sweets_set")]);
   }else data.push([E.sweets_abs,sweetsAbs()]);
   data.push(["pageHistory","0"]);
   const f=document.createElement("form");
