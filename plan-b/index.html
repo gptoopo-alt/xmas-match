@@ -106,7 +106,7 @@ body{background:#0b2a1f}
 
     <div class="ifgo hide" id="go">
       <h2>③ 参加人数</h2>
-      <p class="hint">クリスマス会に参加する人数と、試合に出る人数を選んでください。</p>
+      <p class="hint">クリスマス会に参加する人数と、試合に参加する人数を選んでください。部員は全員、試合に出る前提です。</p>
       <div id="people"></div>
       <hr>
       <h2>④ お弁当の数</h2>
@@ -159,7 +159,7 @@ const CONFIG = {
 };
 /* ================================================================ */
 {
-const ROWS=[{k:"member",l:"部員",note:"全員が試合に出る前提です",play:false},{k:"parent",l:"保護者",play:true},{k:"sibling",l:"兄弟姉妹",play:true},{k:"obog",l:"OB/OG",play:true}];
+const ROWS=[{k:"member",l:"部員",note:"※部員は参加費を1人1100円徴収します。",play:false},{k:"parent",l:"保護者",play:true},{k:"sibling",l:"兄弟姉妹",play:true},{k:"obog",l:"OB/OG",play:true}];
 const BENTO=[{k:"A",l:"A：ロコモコ弁当"},{k:"B",l:"B：和風弁当"},{k:"C",l:"C：中華弁当"},{k:"D",l:"D：洋風弁当"}];
 const $=s=>document.getElementById(s);
 const opts=(u,n)=>Array.from({length:(n??CONFIG.max)+1},(_,i)=>`<option value="${i}">${i}${u}</option>`).join("");
