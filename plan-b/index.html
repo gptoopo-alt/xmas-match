@@ -114,6 +114,11 @@ body{background:#0b2a1f}
       <p class="sum" id="bsum"></p>
       <div id="bento"></div>
       <hr>
+      <h2>⑤ ジュースの種類</h2>
+      <p class="hint">ジュースがつく人数ぶん、種類ごとの本数を選んでください。（部員と、「お菓子・ジュースセット」を選んだ方）</p>
+      <p class="sum" id="jsum" style="font-weight:700"></p>
+      <div id="juice"></div>
+      <hr>
       <div class="noteb"><b>アレルギーがある方へ</b><br>アレルギー対応のお弁当への変更は難しいため、その場合は各自お弁当をご持参ください。昼食の時にお渡しできるのはお菓子のみとなります。</div>
       <h2>アレルギー・連絡事項</h2>
       <p class="hint">アレルギーなど心配なことがありましたら、こちらに書いてください（任意）。</p>
@@ -154,6 +159,9 @@ const CONFIG = {
     bento_D: "entry.668034104",
     sweets_sibling: "entry.184458533",
     sweets_set: "entry.1353093408",
+    juice_apple:  "entry.1249187802",
+    juice_orange: "entry.1059215701",
+    juice_grape:  "entry.1760252400",
     sweets_abs:     "entry.1665351382"
   }
 };
@@ -179,6 +187,10 @@ const val=id=>+(($(id)||{}).value||0);
 const att=()=>(document.querySelector("input[name=att]:checked")||{}).value||"";
 const sweetsAbs=()=>(document.querySelector("input[name=sweets]:checked")||{}).value||"";
 const total=()=>ROWS.reduce((s,r)=>s+val("join_"+r.k),0);
+const JUICE=[{k:"apple",l:"りんごジュース"},{k:"orange",l:"オレンジジュース"},{k:"grape",l:"ぶどうジュース"}];
+$("juice").innerHTML=JUICE.map(j=>`<div class="row"><div class="lbl">${j.l}</div><select id="juice_${j.k}">${opts("本")}</select></div>`).join("");
+const juiceCount=()=>JUICE.reduce((s,j)=>s+val("juice_"+j.k),0);
+const juiceNeed=()=>val("join_member")+val("sweets_set");
 const bentoCount=()=>BENTO.reduce((s,b)=>s+val("bento_"+b.k),0);
 function render(){
   const a=att();
@@ -191,6 +203,7 @@ function render(){
   a1.disabled=a2.disabled=n===0;
   if(n===0){a1.value=0;a2.value=0}
   $("swSec").classList.toggle("hide",n===0);
+  {const n=juiceNeed(),c=juiceCount(),b=$("jsum");b.textContent="ジュースがつく人数："+n+"人　／　選んだ本数："+c+"本"+(n===c?"　OK":"　（本数を合わせてください）");b.style.color=n===c?"#1f7a4d":"#c0392b"}
   $("bsum").innerHTML="参加人数 合計：<b>"+total()+"人</b>　／　お弁当：<b>"+bentoCount()+"個</b>";
 }
 document.querySelectorAll("select").forEach(s=>s.addEventListener("change",()=>{
@@ -212,12 +225,14 @@ $("f").addEventListener("submit",e=>{
   if(a==="参加"&&total()===0){msg("参加人数を選んでください。",true);return}
   if(a==="欠席"&&!sweetsAbs()){msg("お菓子だけ受け取るか（いる／いらない）を選んでください。",true);return}
   if(a==="参加"&&val("sweets_set")>bentoCount()){msg("お菓子・ジュースのセットはお弁当と一緒の注文です。お弁当の数を、セットの人数以上にしてください。",true);return}
+  if(a==="参加"&&juiceCount()!==juiceNeed()){msg("ジュースの本数が合いません。ジュースがつく人数は"+juiceNeed()+"人です（選んだ本数："+juiceCount()+"本）。",true);return}
   if(!configured){msg("送信先が未設定のため送信できません（プレビュー）。",true);return}
   const E=CONFIG.entry,al=a==="参加"?$("allergy").value.trim():"",data=[[E.names,al?names+"【アレルギー等】"+al:names],[E.att,a]];
   if(a==="参加"){
     ROWS.forEach(r=>{data.push([E["join_"+r.k],val("join_"+r.k)]);if(r.play)data.push([E["play_"+r.k],val("play_"+r.k)])});
     BENTO.forEach(b=>data.push([E["bento_"+b.k],val("bento_"+b.k)]));
     data.push([E.sweets_sibling,val("sweets_sibling")],[E.sweets_set,val("sweets_set")]);
+    JUICE.forEach(j=>data.push([E["juice_"+j.k],val("juice_"+j.k)]));
   }else data.push([E.sweets_abs,sweetsAbs()]);
   data.push(["pageHistory","0"]);
   const f=document.createElement("form");
