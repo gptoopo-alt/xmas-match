@@ -148,6 +148,8 @@ const CONFIG = {
     join_parent_sw:  "entry.732977321",  //            保護者：お弁当なし・お菓子あり（300円）
     join_obog:       "entry.307877221",  //            OB：お弁当あり（630円）
     join_obog_no:    "entry.1954563085", //            OB：お弁当なし
+    join_sibling_none: "entry.85382171", //            兄弟姉妹：お弁当なし・お菓子なし（0円）
+    join_parent_none:  "entry.376932712", //            保護者：お弁当なし・お菓子なし（0円）
     play_member:  "entry.1696509004", // ③ 試合に参加する人数：部員
     play_parent:  "entry.354085747", //                      保護者
     play_sibling: "entry.504982912", //                      兄弟姉妹
@@ -164,8 +166,8 @@ const CONFIG = {
 {
 const GROUPS=[
  {l:"部員",note:"1,100円（お弁当・お菓子・ジュース込み）。アレルギーはご相談ください",join:[{k:"member",l:"",bento:1}],play:"member",auto:true},
- {l:"部員の兄弟姉妹",note:"OBではない兄弟姉妹",join:[{k:"sibling",l:"お弁当＋お菓子・ジュース（1,100円）",bento:1},{k:"sibling_no",l:"お弁当のみ（630円）",bento:1},{k:"sibling_sw",l:"お菓子のみ（300円）"}],play:"sibling"},
- {l:"保護者",note:"お弁当・お菓子は、いる分だけ選んでください",join:[{k:"parent",l:"お弁当のみ（630円）",bento:1},{k:"parent_all",l:"お弁当＋お菓子・ジュース（1,100円）",bento:1},{k:"parent_sw",l:"お菓子のみ（300円）"}],play:"parent"},
+ {l:"部員の兄弟姉妹",note:"OBではない兄弟姉妹",join:[{k:"sibling",l:"お弁当＋お菓子・ジュース（1,100円）",bento:1},{k:"sibling_no",l:"お弁当のみ（630円）",bento:1},{k:"sibling_sw",l:"お菓子のみ（300円）"},{k:"sibling_none",l:"お弁当・お菓子なし（0円）"}],play:"sibling"},
+ {l:"保護者",note:"お弁当・お菓子は、いる分だけ選んでください",join:[{k:"parent",l:"お弁当のみ（630円）",bento:1},{k:"parent_all",l:"お弁当＋お菓子・ジュース（1,100円）",bento:1},{k:"parent_sw",l:"お菓子のみ（300円）"},{k:"parent_none",l:"お弁当・お菓子なし（0円）"}],play:"parent"},
  {l:"OB",note:"お菓子は無料でお配りします（試合に参加する方のみ）",join:[{k:"obog",l:"お弁当あり（630円）",bento:1},{k:"obog_no",l:"お弁当なし"}],play:""}];
 const JOINKEYS=GROUPS.flatMap(g=>g.join.map(j=>j.k));
 const NEEDKEYS=GROUPS.flatMap(g=>g.join.filter(j=>j.bento).map(j=>j.k));
