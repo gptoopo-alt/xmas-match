@@ -114,7 +114,7 @@ body{background:#0b2a1f}
       <div id="bento"></div>
       <hr>
       <h2>アレルギー・連絡事項</h2>
-      <p class="hint">部員のアレルギーは個別に対応します。ある場合は、こちらに入力してください。</p>
+      <p class="hint">アレルギーなど心配なことがありましたら、こちらに入力してください。</p>
       <textarea id="allergy" placeholder="例：山田太郎（卵アレルギー）"></textarea>
     </div>
 
@@ -163,7 +163,7 @@ const CONFIG = {
 /* ================================================================ */
 {
 const GROUPS=[
- {l:"部員",note:"1,100円（お弁当・お菓子・ジュース込み）。アレルギーは個別に対応します",join:[{k:"member",l:"",bento:1}],play:"member",auto:true},
+ {l:"部員",note:"1,100円（お弁当・お菓子・ジュース込み）。アレルギーはご相談ください",join:[{k:"member",l:"",bento:1}],play:"member",auto:true},
  {l:"部員の兄弟姉妹",note:"OBではない兄弟姉妹",join:[{k:"sibling",l:"お弁当＋お菓子・ジュース（1,100円）",bento:1},{k:"sibling_no",l:"お弁当のみ（630円）",bento:1},{k:"sibling_sw",l:"お菓子のみ（300円）"}],play:"sibling"},
  {l:"保護者",note:"お弁当・お菓子は、いる分だけ選んでください",join:[{k:"parent",l:"お弁当のみ（630円）",bento:1},{k:"parent_all",l:"お弁当＋お菓子・ジュース（1,100円）",bento:1},{k:"parent_sw",l:"お菓子のみ（300円）"}],play:"parent"},
  {l:"OB",note:"お菓子は無料でお配りします（試合に参加する方のみ）",join:[{k:"obog",l:"お弁当あり（630円）",bento:1},{k:"obog_no",l:"お弁当なし"}],play:""}];
