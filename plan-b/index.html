@@ -113,10 +113,12 @@ body{background:#0b2a1f}
       <p class="hint">お弁当は、部員が1,100円（お弁当・お菓子・ジュース込み）、その他の方は1食630円です。種類ごとに個数を選んでください。アレルギーがある方は、一番下の注意書きをご確認ください。</p>
       <p class="sum" id="bsum"></p>
       <div id="bento"></div>
+      <div id="swSec" class="ifsw hide">
       <hr>
       <h2>⑤ お菓子の数</h2>
       <p class="hint">部員とOB/OGのお菓子は、こちらで用意します。<br>部員とOB/OG以外で、お菓子を希望する場合は、人数を選んでください。</p>
       <div id="swBox"></div>
+      </div>
       <hr>
       <div class="noteb"><b>アレルギーがある方へ</b><br>アレルギー対応のお弁当への変更は難しいため、その場合は各自お弁当をご持参ください。昼食の時にお渡しできるのはお菓子のみとなります。</div>
       <h2>アレルギー・連絡事項</h2>
@@ -175,7 +177,7 @@ $("ttl").textContent=CONFIG.title;
 if(!configured)$("warn").classList.add("on");
 
 const sel=(id,t,u)=>`<label class="sel"><span>${t}</span><select id="${id}">${opts(u||"人")}</select></label>`;
-$("people").innerHTML=ROWS.map(r=>`<div class="row grp"><div class="lbl">${r.l}${r.note?`<small>${r.note}</small>`:""}</div><div class="sels">${sel("join_"+r.k,"クリスマス会")}${r.play?sel("play_"+r.k,"試合"):""}</div></div>`).join("");
+$("people").innerHTML=ROWS.map(r=>`<div class="row grp"><div class="lbl">${r.l}${r.note?`<small>${r.note}</small>`:""}</div><div class="sels">${sel("join_"+r.k,"クリスマス会")}${r.play?sel("play_"+r.k,"試合に参加"):""}</div></div>`).join("");
 $("bento").innerHTML=BENTO.map(b=>`<div class="row"><div class="lbl">${b.l}</div><select id="bento_${b.k}">${opts("個")}</select></div>`).join("");
 $("swBox").innerHTML=`<p class="sum" id="swNote"></p><div class="row"><div class="lbl">お菓子のみ（300円）</div><select id="sweets_sibling">${opts("人")}</select></div><div class="row"><div class="lbl">お菓子・ジュースセット（お弁当とセットで1,100円）<span class="hint" style="display:block;margin:2px 0 0;font-weight:400">※お弁当も上で選んでください</span></div><select id="sweets_set">${opts("人")}</select></div>`;
 
@@ -193,6 +195,8 @@ function render(){
   Array.from(a1.options).forEach(o=>{o.disabled=+o.value+ +a2.value>n});
   Array.from(a2.options).forEach(o=>{o.disabled=+o.value+ +a1.value>n});
   a1.disabled=a2.disabled=n===0;
+  if(n===0){a1.value=0;a2.value=0}
+  $("swSec").classList.toggle("hide",n===0);
   $("swNote").textContent=n===0?"保護者・兄弟姉妹の参加がないため、選べません。":"";
   $("bsum").innerHTML="参加人数 合計：<b>"+total()+"人</b>　／　お弁当：<b>"+bentoCount()+"個</b>";
 }
