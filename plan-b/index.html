@@ -177,7 +177,7 @@ if(!configured)$("warn").classList.add("on");
 const sel=(id,t,u)=>`<label class="sel"><span>${t}</span><select id="${id}">${opts(u||"人")}</select></label>`;
 $("people").innerHTML=ROWS.map(r=>`<div class="row grp"><div class="lbl">${r.l}${r.note?`<small>${r.note}</small>`:""}</div><div class="sels">${sel("join_"+r.k,"クリスマス会")}${r.play?sel("play_"+r.k,"試合"):""}</div></div>`).join("");
 $("bento").innerHTML=BENTO.map(b=>`<div class="row"><div class="lbl">${b.l}</div><select id="bento_${b.k}">${opts("個")}</select></div>`).join("");
-$("swBox").innerHTML=`<p class="sum" id="swNote"></p><div class="row"><div class="lbl">お菓子のみ（300円）</div><select id="sweets_sibling">${opts("人")}</select></div><div class="row"><div class="lbl">お菓子・ジュースセット（お弁当とセットで1,100円 ※お弁当も上で選んでください）</div><select id="sweets_set">${opts("人")}</select></div>`;
+$("swBox").innerHTML=`<p class="sum" id="swNote"></p><div class="row"><div class="lbl">お菓子のみ（300円）</div><select id="sweets_sibling">${opts("人")}</select></div><div class="row"><div class="lbl">お菓子・ジュースセット（お弁当とセットで1,100円）<span class="hint" style="display:block;margin:2px 0 0;font-weight:400">※お弁当も上で選んでください</span></div><select id="sweets_set">${opts("人")}</select></div>`;
 
 const val=id=>+(($(id)||{}).value||0);
 const att=()=>(document.querySelector("input[name=att]:checked")||{}).value||"";
