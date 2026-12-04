@@ -115,7 +115,7 @@ body{background:#0b2a1f}
       <div id="bento"></div>
       <hr>
       <h2>⑤ お菓子の数</h2>
-      <p class="hint">部員とOB/OGのお菓子は、こちらで用意します。<br>部員とOB/OG以外で、お菓子を希望する場合は、人数を選んでください。<br>・お菓子・ジュースセット：お弁当とセットで1人1,100円（お弁当も上で選んでください）</p>
+      <p class="hint">部員とOB/OGのお菓子は、こちらで用意します。<br>部員とOB/OG以外で、お菓子を希望する場合は、人数を選んでください。</p>
       <div id="swBox"></div>
       <hr>
       <div class="noteb"><b>アレルギーがある方へ</b><br>アレルギー対応のお弁当への変更は難しいため、その場合は各自お弁当をご持参ください。昼食の時にお渡しできるのはお菓子のみとなります。</div>
@@ -177,7 +177,7 @@ if(!configured)$("warn").classList.add("on");
 const sel=(id,t,u)=>`<label class="sel"><span>${t}</span><select id="${id}">${opts(u||"人")}</select></label>`;
 $("people").innerHTML=ROWS.map(r=>`<div class="row grp"><div class="lbl">${r.l}${r.note?`<small>${r.note}</small>`:""}</div><div class="sels">${sel("join_"+r.k,"クリスマス会")}${r.play?sel("play_"+r.k,"試合"):""}</div></div>`).join("");
 $("bento").innerHTML=BENTO.map(b=>`<div class="row"><div class="lbl">${b.l}</div><select id="bento_${b.k}">${opts("個")}</select></div>`).join("");
-$("swBox").innerHTML=`<p class="sum" id="swNote"></p><div class="row"><div class="lbl">お菓子のみ（300円）</div><select id="sweets_sibling">${opts("人")}</select></div><div class="row"><div class="lbl">お菓子・ジュースセット（お弁当とセットで1,100円）</div><select id="sweets_set">${opts("人")}</select></div>`;
+$("swBox").innerHTML=`<p class="sum" id="swNote"></p><div class="row"><div class="lbl">お菓子のみ（300円）</div><select id="sweets_sibling">${opts("人")}</select></div><div class="row"><div class="lbl">お菓子・ジュースセット（お弁当とセットで1,100円 ※お弁当も上で選んでください）</div><select id="sweets_set">${opts("人")}</select></div>`;
 
 const val=id=>+(($(id)||{}).value||0);
 const att=()=>(document.querySelector("input[name=att]:checked")||{}).value||"";
