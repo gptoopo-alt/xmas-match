@@ -113,6 +113,11 @@ body{background:#0b2a1f}
       <p class="hint" id="bhint" style="font-weight:700"></p>
       <div id="bento"></div>
       <hr>
+      <h2>⑤ ジュースの種類</h2>
+      <p class="hint">ジュースがつく人数ぶん、種類ごとの本数を選んでください。（部員と、「お弁当＋お菓子・ジュース」を選んだ方）</p>
+      <p class="hint" id="jhint" style="font-weight:700"></p>
+      <div id="juice"></div>
+      <hr>
       <h2>アレルギー・連絡事項</h2>
       <p class="hint">アレルギーなど心配なことがありましたら、こちらに入力してください。</p>
       <textarea id="allergy" placeholder="例：山田太郎（卵アレルギー）"></textarea>
@@ -158,6 +163,9 @@ const CONFIG = {
     bento_C: "entry.801682988",      //          C
     bento_D: "entry.111592761",      //          D
     allergy: "",                      // アレルギー・連絡事項（フォームの番号が分かったらここに入れる。空の間は「部員名」欄の末尾に付けて送る）
+    juice_apple:  "entry.749462472",   // ⑤ ジュースの種類：りんご
+    juice_orange: "entry.1295229578",  //                  オレンジ
+    juice_grape:  "entry.1221407965",  //                  ぶどう
     sweets:  "entry.1045724871",      // 欠席の方：お菓子だけ受け取りますか？（選択肢の文字はフォームと完全に同じにする）
     total:   ""                       // 金額の集計はしないため送信しない
   }
@@ -171,6 +179,7 @@ const GROUPS=[
  {l:"OB",note:"お菓子は無料でお配りします（試合に参加する方のみ）",join:[{k:"obog",l:"お弁当あり（630円）",bento:1},{k:"obog_no",l:"お弁当なし"}],play:""}];
 const JOINKEYS=GROUPS.flatMap(g=>g.join.map(j=>j.k));
 const NEEDKEYS=GROUPS.flatMap(g=>g.join.filter(j=>j.bento).map(j=>j.k));
+const JUICE=[{k:"apple",l:"りんごジュース"},{k:"orange",l:"オレンジジュース"},{k:"grape",l:"ぶどうジュース"}];
 const BENTO=[{k:"A",l:"A：ロコモコ弁当",note:""},{k:"B",l:"B：和風弁当",note:""},{k:"C",l:"C：中華弁当",note:""},{k:"D",l:"D：洋風弁当",note:""}];
 const $=s=>document.getElementById(s);
 const opts=(u)=>Array.from({length:CONFIG.max+1},(_,i)=>`<option value="${i}">${i}${u}</option>`).join("");
@@ -190,6 +199,9 @@ $("bento").innerHTML=BENTO.map(b=>`<div class="row"><div class="lbl">${b.l}${b.n
 const val=id=>+(($(id)||{}).value||0);
 const sweets=()=>(document.querySelector("input[name=sweets]:checked")||{}).value||"";
 const att=()=>(document.querySelector("input[name=att]:checked")||{}).value||"";
+$("juice").innerHTML=JUICE.map(j=>`<div class="row"><div class="lbl">${j.l}</div><select id="juice_${j.k}">${opts("本")}</select></div>`).join("");
+const juiceCount=()=>JUICE.reduce((s,j)=>s+val("juice_"+j.k),0);
+const juiceNeed=()=>val("join_member")+val("join_parent_all")+val("join_sibling");
 const bentoCount=()=>BENTO.reduce((s,b)=>s+val("bento_"+b.k),0);
 const bentoNeed=()=>NEEDKEYS.reduce((s,k)=>s+val("join_"+k),0);
 const peopleCount=()=>JOINKEYS.reduce((s,k)=>s+val("join_"+k),0);
@@ -197,7 +209,7 @@ const groupSum=g=>g.join.reduce((s,j)=>s+val("join_"+j.k),0);
 function render(){
   const go=att()==="参加";
   $("go").classList.toggle("hide",!go);
-  {const n=bentoNeed(),c=bentoCount(),b=$("bhint");b.textContent="お弁当が必要な人数："+n+"個　／　選んだ数："+c+"個"+(n===c?"　OK":"　（数を合わせてください）");b.style.color=n===c?"#1f7a4d":"#c0392b"}$("abs").classList.toggle("hide",att()!=="欠席");$("skip").classList.toggle("on",att()==="欠席");
+  {const n=bentoNeed(),c=bentoCount(),b=$("bhint");b.textContent="お弁当が必要な人数："+n+"個　／　選んだ数："+c+"個"+(n===c?"　OK":"　（数を合わせてください）");b.style.color=n===c?"#1f7a4d":"#c0392b"}{const n=juiceNeed(),c=juiceCount(),b=$("jhint");b.textContent="ジュースがつく人数："+n+"本　／　選んだ本数："+c+"本"+(n===c?"　OK":"　（本数を合わせてください）");b.style.color=n===c?"#1f7a4d":"#c0392b"}$("abs").classList.toggle("hide",att()!=="欠席");$("skip").classList.toggle("on",att()==="欠席");
 }
 document.querySelectorAll("select").forEach(s=>s.addEventListener("change",()=>{
   GROUPS.forEach(g=>{if(g.play&&!g.auto&&val("play_"+g.play)>groupSum(g))$("play_"+g.play).value=groupSum(g)});
@@ -217,6 +229,7 @@ $("f").addEventListener("submit",e=>{
   if(!a){msg("出欠（参加／欠席）を選んでください。",true);return}
   if(a==="参加"&&peopleCount()===0){msg("参加人数を選んでください。",true);return}
   if(a==="欠席"&&!sweets()){msg("お菓子だけ受け取るか（いる／いらない）を選んでください。",true);return}
+  if(a==="参加"&&juiceCount()!==juiceNeed()){msg("ジュースの本数が合いません。ジュースがつく人数は"+juiceNeed()+"人です（選んだ本数："+juiceCount()+"本）。",true);return}
   if(a==="参加"&&bentoCount()!==bentoNeed()){msg("お弁当の数が合いません。必要な人数は"+bentoNeed()+"個です（選んだ数："+bentoCount()+"個）。",true);return}
   if(!configured){msg("送信先が未設定のため送信できません（プレビュー）。",true);return}
   const E=CONFIG.entry,al=a==="参加"?$("allergy").value.trim():"",data=[[E.names,names+(al&&!E.allergy?"【アレルギー等】"+al:"")],[E.att,a]];
@@ -225,6 +238,7 @@ $("f").addEventListener("submit",e=>{
     JOINKEYS.forEach(k=>data.push([E["join_"+k],val("join_"+k)]));
     GROUPS.forEach(g=>{if(g.play)data.push([E["play_"+g.play],g.auto?groupSum(g):val("play_"+g.play)])});
     BENTO.forEach(b=>data.push([E["bento_"+b.k],val("bento_"+b.k)]));
+    JUICE.forEach(j=>data.push([E["juice_"+j.k],val("juice_"+j.k)]));
     if(E.total)data.push([E.total,""]);
   }
   if(a==="欠席")data.push([E.sweets,sweets()]);
