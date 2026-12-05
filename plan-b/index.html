@@ -204,7 +204,7 @@ $("juice").innerHTML=JUICE.map(j=>`<div class="row"><div class="lbl">${j.l}</div
 const juiceCount=()=>JUICE.reduce((s,j)=>s+val("juice_"+j.k),0);
 const juiceNeed=()=>val("join_member")+val("sweets_set");
 const payVal=()=>(document.querySelector("input[name=pay]:checked")||{}).value||"";
-const PAY_ENABLED=false; // 支払い方法の質問：true にすると復活します
+const PAY_ENABLED=true; // 支払い方法の質問：false にすると非表示になります
 const needPay=()=>PAY_ENABLED&&(att()==="参加"||(att()==="欠席"&&/^いる/.test(sweetsAbs())));
 const bentoCount=()=>BENTO.reduce((s,b)=>s+val("bento_"+b.k),0);
 function render(){
