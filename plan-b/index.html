@@ -127,6 +127,15 @@ body{background:#0b2a1f}
       <textarea id="allergy" placeholder="例：山田太郎：卵アレルギー"></textarea>
     </div>
 
+    <div class="hide ifgo" id="pay">
+      <h2>お支払い方法</h2>
+      <p class="hint">お支払いは、PayPayか現金のどちらかを選んでください。</p>
+      <div class="chk">
+        <label><input type="radio" name="pay" value="paypay">PayPay希望</label>
+        <label><input type="radio" name="pay" value="現金">現金希望</label>
+      </div>
+    </div>
+
     <button class="send" id="send" type="submit">送信する</button>
     <p class="msg" id="msg" role="status"></p>
   </form>
@@ -161,6 +170,7 @@ const CONFIG = {
     bento_D: "entry.668034104",
     sweets_sibling: "entry.184458533",
     sweets_set: "entry.1353093408",
+    pay: "entry.237828159",
     juice_apple:  "entry.1249187802",
     juice_orange: "entry.1059215701",
     juice_grape:  "entry.1760252400",
@@ -193,9 +203,12 @@ const JUICE=[{k:"grape",l:"ぶどうジュース"},{k:"apple",l:"りんごジュ
 $("juice").innerHTML=JUICE.map(j=>`<div class="row"><div class="lbl">${j.l}</div><select id="juice_${j.k}">${opts("本")}</select></div>`).join("");
 const juiceCount=()=>JUICE.reduce((s,j)=>s+val("juice_"+j.k),0);
 const juiceNeed=()=>val("join_member")+val("sweets_set");
+const payVal=()=>(document.querySelector("input[name=pay]:checked")||{}).value||"";
+const needPay=()=>att()==="参加"||(att()==="欠席"&&/^いる/.test(sweetsAbs()));
 const bentoCount=()=>BENTO.reduce((s,b)=>s+val("bento_"+b.k),0);
 function render(){
   const a=att();
+  $("pay").classList.toggle("hide",!needPay());
   $("go").classList.toggle("hide",a!=="参加");$("abs").classList.toggle("hide",a!=="欠席");
   const n=val("join_sibling"),a1=$("sweets_sibling"),a2=$("sweets_set");
   if(+a1.value>n)a1.value=n;
@@ -213,6 +226,7 @@ document.querySelectorAll("select").forEach(s=>s.addEventListener("change",()=>{
   render();
 }));
 document.querySelectorAll("input[name=att]").forEach(r=>r.addEventListener("change",render));
+document.querySelectorAll("input[name=sweets]").forEach(r=>r.addEventListener("change",render));
 render();
 
 const msg=(t,e)=>{$("msg").textContent=t;$("msg").className="msg"+(e?" err":"")};
@@ -226,6 +240,7 @@ $("f").addEventListener("submit",e=>{
   if(!a){msg("出欠（参加／欠席）を選んでください。",true);return}
   if(a==="参加"&&total()===0){msg("参加人数を選んでください。",true);return}
   if(a==="欠席"&&!sweetsAbs()){msg("お菓子だけ受け取るか（いる／いらない）を選んでください。",true);return}
+  if(needPay()&&!payVal()){msg("お支払い方法（PayPay／現金）を選んでください。",true);return}
   if(a==="参加"&&val("sweets_set")>bentoCount()){msg("お菓子・ジュースのセットはお弁当と一緒の注文です。お弁当の数を、セットの人数以上にしてください。",true);return}
   if(a==="参加"&&juiceCount()!==juiceNeed()){msg("ジュースの本数が合いません。ジュースがつく人数は"+juiceNeed()+"人です（選んだ本数："+juiceCount()+"本）。",true);return}
   if(!configured){msg("送信先が未設定のため送信できません（プレビュー）。",true);return}
@@ -236,6 +251,7 @@ $("f").addEventListener("submit",e=>{
     data.push([E.sweets_sibling,val("sweets_sibling")],[E.sweets_set,val("sweets_set")]);
     JUICE.forEach(j=>data.push([E["juice_"+j.k],val("juice_"+j.k)]));
   }else data.push([E.sweets_abs,sweetsAbs()]);
+  if(needPay())data.push([E.pay,payVal()]);
   data.push(["pageHistory","0"]);
   const f=document.createElement("form");
   f.method="POST";f.action=CONFIG.formUrl;f.target="gf_target";f.acceptCharset="UTF-8";f.style.display="none";
