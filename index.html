@@ -179,7 +179,7 @@ const GROUPS=[
  {l:"OB",note:"お菓子は無料でお配りします（試合に参加する方のみ）",join:[{k:"obog",l:"お弁当あり（630円）",bento:1},{k:"obog_no",l:"お弁当なし"}],play:""}];
 const JOINKEYS=GROUPS.flatMap(g=>g.join.map(j=>j.k));
 const NEEDKEYS=GROUPS.flatMap(g=>g.join.filter(j=>j.bento).map(j=>j.k));
-const JUICE=[{k:"apple",l:"りんごジュース"},{k:"orange",l:"オレンジジュース"},{k:"grape",l:"ぶどうジュース"}];
+const JUICE=[{k:"grape",l:"ぶどうジュース"},{k:"apple",l:"りんごジュース"},{k:"orange",l:"お茶"}];
 const BENTO=[{k:"A",l:"A：ロコモコ弁当",note:""},{k:"B",l:"B：和風弁当",note:""},{k:"C",l:"C：中華弁当",note:""},{k:"D",l:"D：洋風弁当",note:""}];
 const $=s=>document.getElementById(s);
 const opts=(u)=>Array.from({length:CONFIG.max+1},(_,i)=>`<option value="${i}">${i}${u}</option>`).join("");

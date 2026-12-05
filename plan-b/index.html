@@ -189,7 +189,7 @@ const val=id=>+(($(id)||{}).value||0);
 const att=()=>(document.querySelector("input[name=att]:checked")||{}).value||"";
 const sweetsAbs=()=>(document.querySelector("input[name=sweets]:checked")||{}).value||"";
 const total=()=>ROWS.reduce((s,r)=>s+val("join_"+r.k),0);
-const JUICE=[{k:"apple",l:"りんごジュース"},{k:"orange",l:"オレンジジュース"},{k:"grape",l:"ぶどうジュース"}];
+const JUICE=[{k:"grape",l:"ぶどうジュース"},{k:"apple",l:"りんごジュース"},{k:"orange",l:"お茶"}];
 $("juice").innerHTML=JUICE.map(j=>`<div class="row"><div class="lbl">${j.l}</div><select id="juice_${j.k}">${opts("本")}</select></div>`).join("");
 const juiceCount=()=>JUICE.reduce((s,j)=>s+val("juice_"+j.k),0);
 const juiceNeed=()=>val("join_member")+val("sweets_set");
