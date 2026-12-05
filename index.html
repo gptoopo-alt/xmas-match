@@ -21,6 +21,7 @@ textarea{width:100%;min-height:76px;font:inherit;font-size:16px;padding:12px 14p
 .radios label{display:flex;align-items:center;gap:10px;font-size:18px;min-height:44px;cursor:pointer}
 .radios input{width:26px;height:26px;accent-color:var(--ink);margin:0}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:10px 0}
+.bimg{width:96px;height:66px;object-fit:cover;border-radius:10px;flex:none;border:1px solid #0001}.bl{display:flex;align-items:center;gap:12px}
 .lbl{font-weight:700;font-size:17px}.lbl small{display:block;font-weight:400;color:var(--mut);font-size:13px}
 .sels{display:flex;gap:8px}
 .sel{display:flex;flex-direction:column;align-items:center}
@@ -204,7 +205,7 @@ const sel=(id,t)=>`<label class="sel"><span>${t}</span><select id="${id}">${opts
 $("people").innerHTML=GROUPS.map(g=>g.join.length===1
  ?`<div class="row grp"><div class="lbl">${g.l}${g.note?`<small>${g.note}</small>`:""}</div><div class="sels">${sel("join_"+g.join[0].k,g.play&&!g.auto?"参加":"参加人数")}${g.play&&!g.auto?sel("play_"+g.play,"試合"):""}</div></div>`
  :`<div class="grp"><div class="gh">${g.l}${g.note?`<small class="gn">${g.note}</small>`:""}</div>${g.join.map(j=>`<div class="row sub"><div class="lbl">${j.l}</div>${sel("join_"+j.k,"参加")}</div>`).join("")}${g.play?`<div class="row sub"><div class="lbl">うち試合に参加<small>合計人数のうち</small></div>${sel("play_"+g.play,"試合")}</div>`:""}</div>`).join("");
-$("bento").innerHTML=BENTO.map(b=>`<div class="row"><div class="lbl">${b.l}${b.note?`<small>${b.note}</small>`:""}</div><select id="bento_${b.k}">${opts("個")}</select></div>`).join("");
+$("bento").innerHTML=BENTO.map(b=>`<div class="row"><div class="lbl bl"><img class="bimg" src="images/bento-${b.k.toLowerCase()}.jpg" alt="${b.l}" loading="lazy" width="96" height="66"><span>${b.l}${b.note?`<small>${b.note}</small>`:""}</span></div><select id="bento_${b.k}">${opts("個")}</select></div>`).join("");
 
 const val=id=>+(($(id)||{}).value||0);
 const sweets=()=>(document.querySelector("input[name=sweets]:checked")||{}).value||"";
