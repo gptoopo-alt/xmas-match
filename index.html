@@ -123,6 +123,15 @@ body{background:#0b2a1f}
       <textarea id="allergy" placeholder="例：山田太郎（卵アレルギー）"></textarea>
     </div>
 
+    <div class="hide ifgo" id="pay">
+      <h2>お支払い方法</h2>
+      <p class="hint">お支払いは、PayPayか現金のどちらかを選んでください。</p>
+      <div class="chk">
+        <label><input type="radio" name="pay" value="paypay">PayPay希望</label>
+        <label><input type="radio" name="pay" value="現金">現金希望</label>
+      </div>
+    </div>
+
     <button class="send" id="send" type="submit">送信する</button>
     <p class="msg" id="msg" role="status"></p>
   </form>
@@ -166,6 +175,7 @@ const CONFIG = {
     juice_apple:  "entry.749462472",   // ⑤ ジュースの種類：りんご
     juice_orange: "entry.1295229578",  //                  オレンジ
     juice_grape:  "entry.1221407965",  //                  ぶどう
+    pay:     "entry.762743378",        // お支払い方法（paypay／現金）
     sweets:  "entry.1045724871",      // 欠席の方：お菓子だけ受け取りますか？（選択肢の文字はフォームと完全に同じにする）
     total:   ""                       // 金額の集計はしないため送信しない
   }
@@ -202,6 +212,8 @@ const att=()=>(document.querySelector("input[name=att]:checked")||{}).value||"";
 $("juice").innerHTML=JUICE.map(j=>`<div class="row"><div class="lbl">${j.l}</div><select id="juice_${j.k}">${opts("本")}</select></div>`).join("");
 const juiceCount=()=>JUICE.reduce((s,j)=>s+val("juice_"+j.k),0);
 const juiceNeed=()=>val("join_member")+val("join_parent_all")+val("join_sibling");
+const payVal=()=>(document.querySelector("input[name=pay]:checked")||{}).value||"";
+const needPay=()=>att()==="参加"||(att()==="欠席"&&/^いる/.test(sweets()));
 const bentoCount=()=>BENTO.reduce((s,b)=>s+val("bento_"+b.k),0);
 const bentoNeed=()=>NEEDKEYS.reduce((s,k)=>s+val("join_"+k),0);
 const peopleCount=()=>JOINKEYS.reduce((s,k)=>s+val("join_"+k),0);
@@ -209,13 +221,14 @@ const groupSum=g=>g.join.reduce((s,j)=>s+val("join_"+j.k),0);
 function render(){
   const go=att()==="参加";
   $("go").classList.toggle("hide",!go);
-  {const n=bentoNeed(),c=bentoCount(),b=$("bhint");b.textContent="お弁当が必要な人数："+n+"個　／　選んだ数："+c+"個"+(n===c?"　OK":"　（数を合わせてください）");b.style.color=n===c?"#1f7a4d":"#c0392b"}{const n=juiceNeed(),c=juiceCount(),b=$("jhint");b.textContent="ジュースがつく人数："+n+"本　／　選んだ本数："+c+"本"+(n===c?"　OK":"　（本数を合わせてください）");b.style.color=n===c?"#1f7a4d":"#c0392b"}$("abs").classList.toggle("hide",att()!=="欠席");$("skip").classList.toggle("on",att()==="欠席");
+  {const n=bentoNeed(),c=bentoCount(),b=$("bhint");b.textContent="お弁当が必要な人数："+n+"個　／　選んだ数："+c+"個"+(n===c?"　OK":"　（数を合わせてください）");b.style.color=n===c?"#1f7a4d":"#c0392b"}{const n=juiceNeed(),c=juiceCount(),b=$("jhint");b.textContent="ジュースがつく人数："+n+"本　／　選んだ本数："+c+"本"+(n===c?"　OK":"　（本数を合わせてください）");b.style.color=n===c?"#1f7a4d":"#c0392b"}$("pay").classList.toggle("hide",!needPay());$("abs").classList.toggle("hide",att()!=="欠席");$("skip").classList.toggle("on",att()==="欠席");
 }
 document.querySelectorAll("select").forEach(s=>s.addEventListener("change",()=>{
   GROUPS.forEach(g=>{if(g.play&&!g.auto&&val("play_"+g.play)>groupSum(g))$("play_"+g.play).value=groupSum(g)});
   render();
 }));
 document.querySelectorAll("input[name=att]").forEach(r=>r.addEventListener("change",render));
+document.querySelectorAll("input[name=sweets]").forEach(r=>r.addEventListener("change",render));
 render();
 
 const msg=(t,e)=>{$("msg").textContent=t;$("msg").className="msg"+(e?" err":"")};
@@ -229,6 +242,7 @@ $("f").addEventListener("submit",e=>{
   if(!a){msg("出欠（参加／欠席）を選んでください。",true);return}
   if(a==="参加"&&peopleCount()===0){msg("参加人数を選んでください。",true);return}
   if(a==="欠席"&&!sweets()){msg("お菓子だけ受け取るか（いる／いらない）を選んでください。",true);return}
+  if(needPay()&&!payVal()){msg("お支払い方法（PayPay／現金）を選んでください。",true);return}
   if(a==="参加"&&juiceCount()!==juiceNeed()){msg("ジュースの本数が合いません。ジュースがつく人数は"+juiceNeed()+"人です（選んだ本数："+juiceCount()+"本）。",true);return}
   if(a==="参加"&&bentoCount()!==bentoNeed()){msg("お弁当の数が合いません。必要な人数は"+bentoNeed()+"個です（選んだ数："+bentoCount()+"個）。",true);return}
   if(!configured){msg("送信先が未設定のため送信できません（プレビュー）。",true);return}
@@ -242,6 +256,7 @@ $("f").addEventListener("submit",e=>{
     if(E.total)data.push([E.total,""]);
   }
   if(a==="欠席")data.push([E.sweets,sweets()]);
+  if(needPay())data.push([E.pay,payVal()]);
   data.push(["pageHistory","0"]);
   const f=document.createElement("form");
   f.method="POST";f.action=CONFIG.formUrl;f.target="gf_target";f.acceptCharset="UTF-8";f.style.display="none";
